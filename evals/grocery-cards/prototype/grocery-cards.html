@@ -1,0 +1,1364 @@
+<title>Sheet Seven</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,620;1,9..144,500&display=swap">
+<style>
+  :root {
+    --paper: #F6F2EA;
+    --paper-dot: rgba(38,34,27,.075);
+    --card: #FFFEFA;
+    --card-done: #F4EFE4;
+    --ink: #26221B;
+    --ink-soft: rgba(38,34,27,.66);
+    --ink-faint: rgba(38,34,27,.44);
+    --rule: rgba(38,34,27,.13);
+    --rule-strong: rgba(38,34,27,.22);
+    --acc-a: #B4552F;
+    --acc-a-soft: rgba(180,85,47,.13);
+    --acc-b: #33628C;
+    --acc-b-soft: rgba(51,98,140,.13);
+    --green: #4A7A57;
+    --green-soft: rgba(74,122,87,.14);
+    --amber: #96702F;
+    --amber-soft: rgba(150,112,47,.12);
+    --danger: #9C3D2E;
+    --danger-soft: rgba(156,61,46,.12);
+    --shadow: 0 1px 2px rgba(38,34,27,.06), 0 10px 28px -14px rgba(38,34,27,.28);
+    --display: "Fraunces", Georgia, "Iowan Old Style", serif;
+    --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --data: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #16130E; --paper-dot: rgba(242,236,223,.07);
+      --card: #221E16; --card-done: #1B1811;
+      --ink: #F2ECDF; --ink-soft: rgba(242,236,223,.68); --ink-faint: rgba(242,236,223,.46);
+      --rule: rgba(242,236,223,.14); --rule-strong: rgba(242,236,223,.24);
+      --acc-a: #E0805A; --acc-a-soft: rgba(224,128,90,.16);
+      --acc-b: #7FA8CE; --acc-b-soft: rgba(127,168,206,.16);
+      --green: #7FB48D; --green-soft: rgba(127,180,141,.16);
+      --amber: #C9A15E; --amber-soft: rgba(201,161,94,.14);
+      --danger: #D97C66; --danger-soft: rgba(217,124,102,.15);
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 30px -14px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #16130E; --paper-dot: rgba(242,236,223,.07);
+    --card: #221E16; --card-done: #1B1811;
+    --ink: #F2ECDF; --ink-soft: rgba(242,236,223,.68); --ink-faint: rgba(242,236,223,.46);
+    --rule: rgba(242,236,223,.14); --rule-strong: rgba(242,236,223,.24);
+    --acc-a: #E0805A; --acc-a-soft: rgba(224,128,90,.16);
+    --acc-b: #7FA8CE; --acc-b-soft: rgba(127,168,206,.16);
+    --green: #7FB48D; --green-soft: rgba(127,180,141,.16);
+    --amber: #C9A15E; --amber-soft: rgba(201,161,94,.14);
+    --danger: #D97C66; --danger-soft: rgba(217,124,102,.15);
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 30px -14px rgba(0,0,0,.7);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 150px;
+    overscroll-behavior-y: contain;
+  }
+  .wrap { max-width: 540px; margin: 0 auto; padding: 0 14px; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  button:focus-visible, [tabindex]:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--acc-a); outline-offset: 2px; border-radius: 6px;
+  }
+
+  /* ── header ─────────────────────────────────────── */
+  header { padding: 20px 0 10px; }
+  .head-top { display: flex; align-items: center; gap: 10px; }
+  h1 { font-family: var(--display); font-weight: 620; font-size: 30px; margin: 0; letter-spacing: -.01em; flex: 1; }
+  h1 .wk { font-style: italic; font-weight: 500; color: var(--ink-soft); }
+  .presence { display: flex; align-items: center; }
+  .pdot {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 12.5px; font-weight: 700; color: var(--paper);
+    border: 2px solid var(--paper); margin-left: -7px;
+    position: relative;
+  }
+  .pdot[data-live]::after {
+    content: ""; position: absolute; right: -1px; bottom: -1px;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--green); border: 2px solid var(--paper);
+  }
+  .toolrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .tool {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 40px; padding: 0 14px;
+    border: 1px solid var(--rule-strong); border-radius: 999px;
+    background: var(--card); color: var(--ink-soft);
+    font-size: 14px; font-weight: 600;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .tool svg { width: 16px; height: 16px; }
+  .tool[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .progress {
+    margin-left: auto; font-family: var(--data); font-size: 12.5px;
+    color: var(--ink-soft); font-variant-numeric: tabular-nums;
+    background: var(--card); border: 1px solid var(--rule); border-radius: 999px;
+    padding: 8px 12px; white-space: nowrap;
+  }
+  .coach { font-size: 13px; color: var(--ink-faint); margin: 10px 2px 0; }
+  .coach b { color: var(--ink-soft); font-weight: 600; }
+
+  /* ── sheet & cards ──────────────────────────────── */
+  #stage { position: relative; margin-top: 6px; }
+  body[data-local-tool="pen"] #stage { cursor: crosshair; }
+  .group { margin: 0 0 4px; }
+  .glabel {
+    display: flex; align-items: baseline; gap: 8px;
+    margin: 16px 2px 8px; font-size: 12px; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .glabel .gcount { font-family: var(--data); font-weight: 400; letter-spacing: 0; }
+  .cards { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0; }
+
+  .cardwrap { position: relative; border-radius: 12px; }
+  .acts {
+    position: absolute; inset: 0; display: flex; justify-content: flex-end;
+    border-radius: 12px; overflow: hidden;
+  }
+  .acts button {
+    width: 84px; display: grid; place-items: center;
+    font-size: 13px; font-weight: 700; color: #FFFDF8;
+  }
+  .acts .a-archive { background: var(--amber); }
+  .acts .a-delete { background: var(--danger); }
+
+  .card {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px;
+    min-height: 56px; padding: 9px 6px 9px 12px;
+    background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+    border-left: 4px solid var(--rule-strong);
+    box-shadow: var(--shadow);
+    touch-action: pan-y;
+    transition: transform .18s cubic-bezier(.3,.7,.3,1), opacity .18s ease, background .18s ease;
+  }
+  .card[data-by="A"] { border-left-color: var(--acc-a); }
+  .card[data-by="B"] { border-left-color: var(--acc-b); }
+  .card[data-local-swipe] { transition: none; }
+  .card[data-local-sel="1"] { outline: 2px solid var(--acc-a); outline-offset: 1px; }
+  .card[data-flag="nudge"] { animation: nudge 1.6s ease infinite; }
+  @keyframes nudge { 0%,100% { box-shadow: var(--shadow); } 50% { box-shadow: 0 0 0 4px var(--amber-soft), var(--shadow); } }
+  @keyframes popin { from { transform: scale(.97) translateY(4px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .card.pop { animation: popin .22s cubic-bezier(.3,.7,.3,1); }
+  @keyframes pulse2 { 0% { background: var(--green-soft); } 100% { background: var(--card); } }
+  .card.remote-pulse { animation: pulse2 1.2s ease-out; }
+
+  .tick {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid var(--rule-strong);
+    display: grid; place-items: center;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .tick svg { width: 14px; height: 14px; stroke: var(--paper); opacity: 0; transition: opacity .12s ease; }
+  .card[data-state="cart"] { background: var(--card-done); }
+  .card[data-state="cart"] .tick { background: var(--green); border-color: var(--green); }
+  .card[data-state="cart"] .tick svg { opacity: 1; }
+  .card[data-state="cart"] .t { text-decoration: line-through; text-decoration-color: var(--ink-faint); color: var(--ink-soft); }
+
+  .cbody { min-width: 0; }
+  .t { font-size: 16.5px; font-weight: 600; overflow-wrap: anywhere; }
+  .sub { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; color: var(--ink-faint); margin-top: 1px; }
+  .qty:empty, .note:empty { display: none; }
+  .qty { font-family: var(--data); }
+  .byline { letter-spacing: .02em; }
+  .card[data-by="A"] .byline { color: var(--acc-a); }
+  .card[data-by="B"] .byline { color: var(--acc-b); }
+  .more {
+    width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center;
+    color: var(--ink-faint); font-size: 19px; letter-spacing: 1px;
+  }
+  .more:hover { background: var(--paper); color: var(--ink); }
+
+  body[data-local-mode="store"] .card { min-height: 64px; }
+  body[data-local-mode="store"] .t { font-size: 18px; }
+  body[data-local-mode="store"] .tick { width: 30px; height: 30px; }
+  body[data-local-mode="store"] .more, body[data-local-mode="store"] #chatpanel,
+  body[data-local-mode="store"] #pentool { display: none; }
+
+  #ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  body[data-local-tool="pen"] #ink { pointer-events: auto; }
+  #ink path { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+  #ink path[data-by="A"] { stroke: var(--acc-a); }
+  #ink path[data-by="B"] { stroke: var(--acc-b); }
+  #ink path[data-faded] { opacity: .45; }
+  #ink path.live { opacity: .95; }
+
+  .empty {
+    padding: 34px 18px; text-align: center; color: var(--ink-faint);
+    border: 1.5px dashed var(--rule-strong); border-radius: 14px; margin-top: 14px;
+    font-size: 15px;
+  }
+  .empty b { color: var(--ink-soft); font-family: var(--display); font-weight: 620; font-size: 17px; display: block; margin-bottom: 4px; }
+
+  /* ── dock ───────────────────────────────────────── */
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: var(--paper);
+    border-top: 1px solid var(--rule-strong);
+    padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .dock-inner { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .addrow { display: flex; gap: 8px; }
+  #addinput {
+    flex: 1; min-height: 48px; padding: 0 16px;
+    border: 1.5px solid var(--rule-strong); border-radius: 12px;
+    background: var(--card); color: var(--ink); font: inherit; font-size: 16px;
+  }
+  #addinput::placeholder { color: var(--ink-faint); }
+  #addbtn {
+    min-width: 48px; min-height: 48px; border-radius: 12px;
+    background: var(--ink); color: var(--paper); font-size: 22px; font-weight: 600;
+  }
+  #addbtn:active { transform: translateY(1px); }
+  .sugg { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .sugg::-webkit-scrollbar { display: none; }
+  .schip {
+    flex-shrink: 0; padding: 7px 12px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--rule);
+    font-size: 13.5px; color: var(--ink-soft); font-weight: 600;
+  }
+  .schip:active { background: var(--green-soft); }
+
+  .panelrow { display: flex; gap: 8px; }
+  details.panel { flex: 1; min-width: 0; }
+  details.panel summary {
+    list-style: none; display: flex; align-items: center; gap: 8px; justify-content: center;
+    min-height: 42px; padding: 0 12px;
+    border: 1px solid var(--rule); border-radius: 12px;
+    background: var(--card); color: var(--ink-soft);
+    font-size: 13.5px; font-weight: 700; cursor: pointer; user-select: none;
+  }
+  details.panel summary::-webkit-details-marker { display: none; }
+  details.panel[open] summary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .badge {
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+    background: var(--acc-a); color: #FFFDF8; font-size: 11.5px; font-weight: 800;
+    display: none; place-items: center; font-variant-numeric: tabular-nums;
+  }
+  .badge.on { display: grid; }
+  .panelbody {
+    position: fixed; left: 0; right: 0; bottom: 118px; z-index: 19;
+    margin: 0 auto; max-width: 540px;
+    max-height: min(46vh, 400px); overflow-y: auto;
+    background: var(--card); border: 1px solid var(--rule-strong); border-radius: 16px 16px 0 0;
+    box-shadow: var(--shadow); padding: 14px;
+  }
+
+  /* chat */
+  #chatlog { display: flex; flex-direction: column; gap: 2px; }
+  .msg { max-width: 86%; padding: 8px 12px; border-radius: 14px; font-size: 14.5px; align-self: flex-start;
+         background: var(--paper); border: 1px solid var(--rule); margin-top: 6px; }
+  .msg[data-by="A"] { border-left: 3px solid var(--acc-a); }
+  .msg[data-by="B"] { border-left: 3px solid var(--acc-b); }
+  .msg[data-local-mine="1"] { align-self: flex-end; background: var(--green-soft); border-color: transparent; }
+  .msg .mhead { display: flex; gap: 8px; align-items: baseline; font-size: 11px; color: var(--ink-faint); margin-bottom: 2px; }
+  .msg .mby { font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .msg[data-by="A"] .mby { color: var(--acc-a); } .msg[data-by="B"] .mby { color: var(--acc-b); }
+  .msg .mt { font-family: var(--data); }
+  .msg .mtext { overflow-wrap: anywhere; }
+  .msg .reacts { display: flex; gap: 4px; margin-top: 3px; }
+  .msg .reacts span { font-size: 12.5px; background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 6px; }
+  .msg .reacts span:empty { display: none; }
+  .cardref {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 4px;
+    font-size: 12px; font-weight: 700; color: var(--amber);
+    background: var(--amber-soft); border-radius: 999px; padding: 3px 10px;
+  }
+  .typingrow { min-height: 20px; font-size: 12.5px; color: var(--ink-faint); font-style: italic; padding: 4px 2px 0; }
+  .chatsend { display: flex; gap: 8px; margin-top: 10px; }
+  #chatinput { flex: 1; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--rule); border-radius: 999px;
+               background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; }
+  #chatsendbtn { min-width: 44px; min-height: 44px; border-radius: 50%; background: var(--acc-a); color: #FFFDF8; }
+
+  /* trips */
+  .trip { border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--paper); margin-bottom: 12px; overflow: hidden; }
+  .trip::before { content: ""; display: block; height: 7px; border-bottom: 1px solid var(--rule);
+    background: repeating-linear-gradient(-45deg, var(--card) 0 5px, transparent 5px 10px); }
+  .triphead { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px 6px; }
+  .tripdate { font-family: var(--display); font-weight: 620; font-size: 16px; }
+  .tripmeta { font-size: 12.5px; color: var(--ink-faint); }
+  .triptotal { margin-left: auto; font-family: var(--data); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .tripsplit { display: inline-block; margin: 0 14px 10px; font-size: 12px; font-weight: 700; color: var(--green);
+               background: var(--green-soft); border-radius: 999px; padding: 3px 10px; }
+  .tripsplit:empty { display: none; }
+  .tripitems { list-style: none; margin: 0; padding: 2px 6px 8px; }
+  .tripitem { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 14px; border-radius: 8px; }
+  .tripitem .tit { flex: 1; color: var(--ink-soft); overflow-wrap: anywhere; }
+  .tripitem .tprice { font-family: var(--data); font-size: 12.5px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  .tripitem .tprice:empty { display: none; }
+  .bring { font-size: 12px; font-weight: 700; color: var(--amber); padding: 6px 10px; border-radius: 999px; background: var(--amber-soft); }
+  #recdel summary { font-size: 13px; color: var(--ink-faint); cursor: pointer; padding: 6px 2px; }
+  #trash .tripitem .tit { text-decoration: line-through; }
+  .subhead { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); margin: 4px 2px 8px; }
+
+  /* snackbar, sheets, dialogs (script-appended → per-viewer by design) */
+  .snack {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 128px; z-index: 40;
+    display: flex; align-items: center; gap: 14px;
+    background: var(--ink); color: var(--paper);
+    border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 600;
+    box-shadow: var(--shadow); max-width: 92vw;
+  }
+  .snack button { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  .sheetmenu {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    margin: 0 auto; max-width: 540px;
+    background: var(--card); border: 1px solid var(--rule-strong); border-bottom: 0;
+    border-radius: 18px 18px 0 0; box-shadow: var(--shadow);
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  .sheetmenu h2 { font-family: var(--display); font-weight: 620; font-size: 19px; margin: 0 0 12px; }
+  .mrow { display: flex; flex-direction: column; gap: 8px; }
+  .mbtn { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px;
+          border: 1px solid var(--rule); border-radius: 12px; background: var(--paper);
+          font-size: 15px; font-weight: 600; text-align: left; }
+  .mbtn.danger { color: var(--danger); border-color: var(--danger-soft); background: var(--danger-soft); }
+  .mrow input { min-height: 46px; padding: 0 14px; border: 1.5px solid var(--rule-strong); border-radius: 10px;
+                background: var(--paper); color: var(--ink); font: inherit; }
+  .mrow label { font-size: 12.5px; font-weight: 700; color: var(--ink-faint); letter-spacing: .04em; }
+  .catpick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .catpick button { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--rule); font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .catpick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .scrim { position: fixed; inset: 0; background: rgba(20,17,12,.35); z-index: 45; }
+
+  .bulkbar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 128px; z-index: 40;
+    display: flex; gap: 8px; background: var(--ink); border-radius: 14px; padding: 8px;
+    box-shadow: var(--shadow);
+  }
+  .bulkbar button { color: var(--paper); font-size: 13.5px; font-weight: 700; padding: 10px 14px; border-radius: 9px; }
+  .bulkbar button:hover { background: rgba(255,255,255,.12); }
+  .bulkbar .bb-delete { color: #F0A695; }
+
+  .banner { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 60;
+            background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber);
+            font-size: 13px; font-weight: 700; border-radius: 999px; padding: 8px 16px; }
+
+  .ghost { opacity: .65; border-style: dashed; animation: shimmer 1.2s ease infinite; }
+  @keyframes shimmer { 0%,100% { opacity: .65; } 50% { opacity: .4; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="head-top">
+      <h1>The Sheet <span class="wk">· this week</span></h1>
+      <artifact-local><div class="presence" id="presence" aria-label="Who's here"></div></artifact-local>
+    </div>
+    <div class="toolrow">
+      <button class="tool" id="pentool" aria-pressed="false" aria-label="Draw on the sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+        Pen
+      </button>
+      <button class="tool" id="storetool" aria-pressed="false" aria-label="Store mode: big targets, aisle order">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        Store
+      </button>
+      <artifact-local><span class="progress" id="progress" role="status">—</span></artifact-local>
+    </div>
+    <artifact-local><p class="coach" id="coach" hidden><b>New:</b> swipe a card left to archive or delete · draw a line through a card to check it off.</p></artifact-local>
+  </header>
+
+  <div id="stage">
+    <div id="sheet">
+      <section class="group" data-cat="produce" data-key="g-produce">
+        <h3 class="glabel"><span class="gname">Produce</span> <artifact-local><span class="gcount"></span></artifact-local></h3>
+        <ul class="cards">
+          <li class="cardwrap" data-key="w1"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c1" id="c1" tabindex="0" role="button" data-state="open" data-cat="produce" data-by="B" aria-label="Avocados, 3, added by Jordan. Tap to mark in cart.">
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="cbody"><span class="t">Avocados</span><span class="sub"><span class="qty">3</span><span class="note"></span><span class="byline">Jordan</span></span></span>
+              <button class="more" data-act="more" aria-label="More options for Avocados">⋯</button>
+            </article></li>
+          <li class="cardwrap" data-key="w2"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c2" id="c2" tabindex="0" role="button" data-state="open" data-cat="produce" data-by="A" aria-label="Cherry tomatoes, added by Mykal. Tap to mark in cart.">
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="cbody"><span class="t">Cherry tomatoes</span><span class="sub"><span class="qty"></span><span class="note"></span><span class="byline">Mykal</span></span></span>
+              <button class="more" data-act="more" aria-label="More options for Cherry tomatoes">⋯</button>
+            </article></li>
+          <li class="cardwrap" data-key="w3"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c3" id="c3" tabindex="0" role="button" data-state="open" data-cat="produce" data-by="A" data-flag="nudge" aria-label="Limes, 4, for tacos, added by Mykal, nudged. Tap to mark in cart.">
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="cbody"><span class="t">Limes</span><span class="sub"><span class="qty">4</span><span class="note">for tacos</span><span class="byline">Mykal</span></span></span>
+              <button class="more" data-act="more" aria-label="More options for Limes">⋯</button>
+            </article></li>
+        </ul>
+      </section>
+      <section class="group" data-cat="dairy" data-key="g-dairy">
+        <h3 class="glabel"><span class="gname">Dairy</span> <artifact-local><span class="gcount"></span></artifact-local></h3>
+        <ul class="cards">
+          <li class="cardwrap" data-key="w4"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c4" id="c4" tabindex="0" role="button" data-state="open" data-cat="dairy" data-by="A" aria-label="Oat milk, 2, added by Mykal. Tap to mark in cart.">
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="cbody"><span class="t">Oat milk</span><span class="sub"><span class="qty">2</span><span class="note"></span><span class="byline">Mykal</span></span></span>
+              <button class="more" data-act="more" aria-label="More options for Oat milk">⋯</button>
+            </article></li>
+          <li class="cardwrap" data-key="w5"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c5" id="c5" tabindex="0" role="button" data-state="open" data-cat="dairy" data-by="B" aria-label="Greek yogurt, the good one, added by Jordan. Tap to mark in cart.">
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="cbody"><span class="t">Greek yogurt</span><span class="sub"><span class="qty"></span><span class="note">the good one</span><span class="byline">Jordan</span></span></span>
+              <button class="more" data-act="more" aria-label="More options for Greek yogurt">⋯</button>
+            </article></li>
+        </ul>
+      </section>
+      <section class="group" data-cat="meat" data-key="g-meat">
+        <h3 class="glabel"><span class="gname">Meat & fish</span> <artifact-local><span class="gcount"></span></artifact-local></h3>
+        <ul class="cards">
+          <li class="cardwrap" data-key="w6"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c6" id="c6" tabindex="0" role="button" data-state="open" data-cat="meat" data-by="A" aria-label="Chicken thighs, added by Mykal. Tap to mark in cart.">
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="cbody"><span class="t">Chicken thighs</span><span class="sub"><span class="qty"></span><span class="note"></span><span class="byline">Mykal</span></span></span>
+              <button class="more" data-act="more" aria-label="More options for Chicken thighs">⋯</button>
+            </article></li>
+        </ul>
+      </section>
+      <section class="group" data-cat="frozen" data-key="g-frozen">
+        <h3 class="glabel"><span class="gname">Frozen</span> <artifact-local><span class="gcount"></span></artifact-local></h3>
+        <ul class="cards">
+          <li class="cardwrap" data-key="w7"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c7" id="c7" tabindex="0" role="button" data-state="open" data-cat="frozen" data-by="B" aria-label="Mango chunks, added by Jordan. Tap to mark in cart.">
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="cbody"><span class="t">Mango chunks</span><span class="sub"><span class="qty"></span><span class="note"></span><span class="byline">Jordan</span></span></span>
+              <button class="more" data-act="more" aria-label="More options for Mango chunks">⋯</button>
+            </article></li>
+        </ul>
+      </section>
+      <section class="group" data-cat="bakery" data-key="g-bakery">
+        <h3 class="glabel"><span class="gname">Bakery</span> <artifact-local><span class="gcount"></span></artifact-local></h3>
+        <ul class="cards">
+          <li class="cardwrap" data-key="w8"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c8" id="c8" tabindex="0" role="button" data-state="cart" data-cat="bakery" data-by="B" aria-label="Sourdough, added by Jordan, in cart. Tap to put back.">
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="cbody"><span class="t">Sourdough</span><span class="sub"><span class="qty"></span><span class="note"></span><span class="byline">Jordan</span></span></span>
+              <button class="more" data-act="more" aria-label="More options for Sourdough">⋯</button>
+            </article></li>
+        </ul>
+      </section>
+    </div>
+    <artifact-local><div id="emptyhost"></div></artifact-local>
+    <svg id="ink" aria-hidden="true">
+      <path data-key="k1" data-by="A" data-faded="1" d="M 30 30 C 60 10, 90 50, 120 28 C 150 8, 170 40, 196 24"></path>
+    </svg>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="dock-inner">
+    <artifact-local>
+      <div class="sugg" id="sugg" aria-label="Quick add suggestions"></div>
+      <div class="addrow">
+        <input id="addinput" type="text" autocomplete="off" enterkeyhint="done" placeholder="Add to the sheet — try “2 lemons”" aria-label="Add an item">
+        <button id="addbtn" aria-label="Add item">+</button>
+      </div>
+    </artifact-local>
+    <div class="panelrow">
+      <details class="panel" id="chatpanel">
+        <summary><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Chat <artifact-local><span class="badge" id="chatbadge"></span></artifact-local></summary>
+        <div class="panelbody">
+          <div id="chatlog" aria-live="polite">
+            <div class="msg" data-key="m1" data-by="B" data-t="1755710000000"><span class="mhead"><span class="mby">Jordan</span><span class="mt">9:12 AM</span></span><span class="mtext">getting the good yogurt this time 😤</span><span class="reacts"><span data-r="up"></span><span data-r="q"></span><span data-r="yum">😋 1</span></span></div>
+            <div class="msg" data-key="m2" data-by="A" data-t="1755710120000"><span class="mhead"><span class="mby">Mykal</span><span class="mt">9:14 AM</span></span><span class="mtext">obviously. added limes for taco night</span><span class="reacts"><span data-r="up">👍 1</span><span data-r="q"></span><span data-r="yum"></span></span><span class="cardref" data-ref="c3">↳ Limes</span></div>
+          </div>
+          <artifact-local><div class="typingrow" id="typingrow" aria-live="polite"></div></artifact-local>
+          <artifact-local>
+            <div class="chatsend">
+              <input id="chatinput" type="text" autocomplete="off" enterkeyhint="send" placeholder="Message the house…" aria-label="Chat message">
+              <button id="chatsendbtn" aria-label="Send message">↑</button>
+            </div>
+          </artifact-local>
+        </div>
+      </details>
+      <details class="panel" id="tripspanel">
+        <summary><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Trips</summary>
+        <div class="panelbody">
+          <p class="subhead">Past trips</p>
+          <div id="trips">
+            <section class="trip" data-key="t1" data-date="Sat, Aug 15" data-total="8460">
+              <div class="triphead"><span class="tripdate">Sat, Aug 15</span><span class="tripmeta">12 items</span><span class="triptotal">$84.60</span></div>
+              <span class="tripsplit">split · $42.30 each</span>
+              <ul class="tripitems">
+                <li class="tripitem" data-key="t1i1" data-cat="dairy"><span class="tit">Oat milk</span><span class="tprice">$4.99</span><button class="bring" data-act="bring">bring back</button></li>
+                <li class="tripitem" data-key="t1i2" data-cat="produce"><span class="tit">Bananas</span><span class="tprice">$1.89</span><button class="bring" data-act="bring">bring back</button></li>
+                <li class="tripitem" data-key="t1i3" data-cat="pantry"><span class="tit">Espresso beans</span><span class="tprice">$14.50</span><button class="bring" data-act="bring">bring back</button></li>
+                <li class="tripitem" data-key="t1i4" data-cat="household"><span class="tit">Paper towels</span><span class="tprice">$9.29</span><button class="bring" data-act="bring">bring back</button></li>
+              </ul>
+            </section>
+          </div>
+          <details id="recdel"><summary>Recently deleted</summary><ul class="tripitems" id="trash"></ul></details>
+        </div>
+      </details>
+      <artifact-local>
+        <details class="panel" id="finishwrap" hidden>
+          <summary id="finishbtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span id="finishlabel">Finish trip</span></summary>
+          <div class="panelbody" id="finishbody"></div>
+        </details>
+      </artifact-local>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const Q = new URLSearchParams(location.search);
+  const TESTBED = Q.has("testbed");
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const uid = () => "x" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+  const sheet = $("#sheet"), stage = $("#stage"), ink = $("#ink");
+
+  /* ── identity ──────────────────────────────────── */
+  const PEOPLE = { A: { name: "Mykal" }, B: { name: "Jordan" } };
+  let me;
+  try { me = JSON.parse(localStorage.getItem("sheet.me") || "null"); } catch (e) { me = null; }
+  if (Q.get("user")) {
+    const n = Q.get("user");
+    me = { id: n === "Mykal" ? "A" : n === "Jordan" ? "B" : (Q.get("side") || "B"), name: n };
+  }
+  if (!me) {
+    const pick = TESTBED ? "Jordan" : null;
+    me = { id: pick === "Jordan" ? "B" : "A", name: pick || "Mykal" };
+  }
+  PEOPLE[me.id] = { name: me.name };
+  try { localStorage.setItem("sheet.me", JSON.stringify(me)); } catch (e) {}
+
+  /* ── categories & guessing ─────────────────────── */
+  const CATS = [
+    ["produce", "Produce"], ["dairy", "Dairy"], ["meat", "Meat & fish"], ["pantry", "Pantry"],
+    ["frozen", "Frozen"], ["bakery", "Bakery"], ["drinks", "Drinks"], ["household", "Household"], ["other", "Other"],
+  ];
+  const CATNAME = Object.fromEntries(CATS);
+  const GUESS = {
+    produce: ["avocado", "tomato", "lime", "lemon", "banana", "apple", "onion", "garlic", "spinach", "lettuce", "cilantro", "pepper", "cucumber", "berries", "strawberr", "grape", "mango", "potato", "carrot", "broccoli", "herb"],
+    dairy: ["milk", "yogurt", "cheese", "butter", "cream", "eggs", "egg"],
+    meat: ["chicken", "beef", "pork", "salmon", "shrimp", "turkey", "bacon", "sausage", "fish", "steak", "thigh"],
+    pantry: ["rice", "pasta", "beans", "flour", "sugar", "oil", "salt", "cereal", "oats", "coffee", "espresso", "tea", "sauce", "salsa", "tortilla", "chips", "peanut", "honey", "spice"],
+    frozen: ["frozen", "ice cream", "pizza", "dumpling"],
+    bakery: ["bread", "sourdough", "bagel", "croissant", "bun", "tortillas"],
+    drinks: ["juice", "soda", "sparkling", "beer", "wine", "kombucha", "water"],
+    household: ["paper towel", "toilet", "soap", "detergent", "sponge", "trash bag", "foil", "shampoo", "toothpaste"],
+  };
+  function guessCat(t) {
+    const s = t.toLowerCase();
+    for (const [cat, words] of Object.entries(GUESS)) if (words.some(w => s.includes(w))) return cat;
+    return "other";
+  }
+  const SUGGESTIONS = ["Oat milk", "Bananas", "Eggs", "Coffee", "Paper towels", "Chicken", "Sparkling water", "Tortillas", "Spinach", "Ice cream"];
+
+  /* ── testbed transport (SSE) ───────────────────── */
+  const REGIONS = { sheet: sheet, trips: $("#trips"), trash: $("#trash"), chat: $("#chatlog"), ink: ink };
+  const ROOM = Q.get("room") || "main";
+  let docv = 0, applying = false;
+  const stats = (window.__stats = { commitsSent: 0, commitsApplied: 0, lastApplyAt: 0, lastApplyRegions: [], ephemeral: 0 });
+  let es = null;
+  function post(path, body) {
+    return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
+  }
+  function broadcast(regions) {
+    if (!TESTBED || applying) return;
+    const payload = {};
+    for (const r of regions) if (REGIONS[r]) payload[r] = REGIONS[r].innerHTML;
+    docv++;
+    stats.commitsSent++;
+    post("/commit", { room: ROOM, v: docv, by: me.name, regions: payload });
+  }
+  function ephemeral(kind, data) {
+    if (!TESTBED) return;
+    post("/ephemeral", Object.assign({ room: ROOM, kind, by: me.name, id: me.id }, data));
+  }
+  function connectTestbed() {
+    es = new EventSource("/events?room=" + encodeURIComponent(ROOM) + "&user=" + encodeURIComponent(me.name) + "&id=" + me.id);
+    es.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === "init") {
+        if (m.v > docv) { applying = true; for (const [r, html] of Object.entries(m.regions || {})) if (REGIONS[r]) { REGIONS[r].innerHTML = html; fixupIncoming(r); } applying = false; docv = m.v; }
+        setPresence(m.users || []);
+        recount();
+      } else if (m.type === "commit") {
+        if (m.by === me.name) return;
+        applying = true;
+        for (const [r, html] of Object.entries(m.regions || {})) if (REGIONS[r]) { REGIONS[r].innerHTML = html; fixupIncoming(r); }
+        applying = false;
+        docv = Math.max(docv, m.v);
+        stats.commitsApplied++; stats.lastApplyAt = performance.now(); stats.lastApplyRegions = Object.keys(m.regions || {});
+        recount();
+        pulseRemote(m.touch);
+      } else if (m.type === "presence") { setPresence(m.users || []); }
+      else if (m.type === "eph") { stats.ephemeral++; onEphemeral(m); }
+    };
+  }
+
+  /* per-viewer attrs must not leak through the dumb testbed region copy */
+  function fixupIncoming(region) {
+    if (region === "chat") {
+      for (const msg of $$(".msg", REGIONS.chat)) {
+        if (msg.dataset.by === me.id) msg.setAttribute("data-local-mine", "1");
+        else msg.removeAttribute("data-local-mine");
+      }
+      REGIONS.chat.parentElement.scrollTop = REGIONS.chat.parentElement.scrollHeight;
+    }
+    if (region === "sheet") {
+      for (const c of $$("[data-local-sel]", REGIONS.sheet)) c.removeAttribute("data-local-sel");
+      for (const c of $$("[data-local-swipe]", REGIONS.sheet)) { c.removeAttribute("data-local-swipe"); c.style.transform = ""; }
+    }
+  }
+
+  /* remote card pulse + chat badge */
+  function pulseRemote(touch) {
+    if (touch && touch.card) { const c = $('[data-key="' + touch.card + '"]', sheet); if (c) { c.classList.add("remote-pulse"); setTimeout(() => c.classList.remove("remote-pulse"), 1300); } }
+    if (touch && touch.chat && !$("#chatpanel").open) {
+      unread++; const b = $("#chatbadge"); b.textContent = unread; b.classList.add("on");
+    }
+  }
+  let unread = 0;
+
+  /* ── ephemeral UI: typing ghosts, live pen, presence ── */
+  const ghosts = {}; let typingTimer = null;
+  function onEphemeral(m) {
+    if (m.by === me.name) return;
+    if (m.kind === "ghost") {
+      let host = $("#emptyhost");
+      let g = ghosts[m.by];
+      if (!m.text) { if (g) { g.remove(); delete ghosts[m.by]; } return; }
+      if (!g) {
+        g = document.createElement("div");
+        g.className = "card ghost"; g.style.marginTop = "10px";
+        g.innerHTML = '<span class="tick"></span><span class="cbody"><span class="t"></span><span class="sub"><span class="byline"></span></span></span><span></span>';
+        ghosts[m.by] = g; host.appendChild(g);
+      }
+      $(".t", g).textContent = m.text;
+      $(".byline", g).textContent = m.by + " is adding…";
+    }
+    if (m.kind === "typing") {
+      const row = $("#typingrow");
+      row.textContent = m.on ? m.by + " is typing…" : "";
+    }
+    if (m.kind === "pen") {
+      let p = $('#ink path[data-live="' + m.id + '"]');
+      if (m.done) { if (p) p.remove(); return; }
+      if (!p) {
+        p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("data-live", m.id); p.setAttribute("data-by", m.id); p.classList.add("live");
+        ink.appendChild(p);
+      }
+      p.setAttribute("d", m.d);
+    }
+  }
+  function setPresence(users) {
+    const el = $("#presence"); if (!el) return;
+    el.innerHTML = "";
+    const seen = new Set();
+    const all = users.length ? users : [{ name: me.name, id: me.id, live: 1 }];
+    for (const u of all) {
+      if (seen.has(u.name)) continue; seen.add(u.name);
+      const d = document.createElement("span");
+      d.className = "pdot"; d.textContent = (u.name || "?").slice(0, 1).toUpperCase();
+      d.style.background = u.id === "A" ? "var(--acc-a)" : "var(--acc-b)";
+      if (u.live) d.setAttribute("data-live", "1");
+      d.title = u.name + (u.name === me.name ? " (you)" : "");
+      el.appendChild(d);
+    }
+  }
+
+  /* ── artifact mode wiring ──────────────────────── */
+  if (!TESTBED) {
+    document.addEventListener("claude:edit", (e) => {
+      recount();
+      try {
+        for (const t of (e.detail && e.detail.targets) || []) {
+          const el2 = document.querySelector('[data-id="' + t + '"]');
+          const card = el2 && el2.closest && el2.closest(".card");
+          if (card) { card.classList.add("remote-pulse"); setTimeout(() => card.classList.remove("remote-pulse"), 1300); }
+        }
+      } catch (err) {}
+    });
+    document.addEventListener("claude:sync-off", () => {
+      if ($(".banner")) return;
+      const b = document.createElement("div");
+      b.className = "banner"; b.textContent = "View only — your changes here aren't shared";
+      document.body.appendChild(b);
+    });
+  }
+
+  /* ── helpers ───────────────────────────────────── */
+  const CHECKSVG = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  function cardLabel(card) {
+    const t = $(".t", card).textContent, q = $(".qty", card).textContent, n = $(".note", card).textContent;
+    const by = $(".byline", card).textContent, st = card.dataset.state === "cart" ? "in cart. Tap to put back." : "Tap to mark in cart.";
+    return [t, q, n, "added by " + by].filter(Boolean).join(", ") + (card.dataset.flag === "nudge" ? ", nudged" : "") + ". " + st;
+  }
+  function relabel(card) { card.setAttribute("aria-label", cardLabel(card)); }
+  function groupFor(cat) {
+    let g = $('.group[data-cat="' + cat + '"]', sheet);
+    if (g) return $(".cards", g);
+    g = document.createElement("section");
+    g.className = "group"; g.dataset.cat = cat; g.dataset.key = "g-" + cat;
+    g.innerHTML = '<h3 class="glabel"><span class="gname">' + (CATNAME[cat] || "Other") + '</span> <artifact-local><span class="gcount"></span></artifact-local></h3><ul class="cards"></ul>';
+    const order = CATS.map(c => c[0]);
+    const idx = order.indexOf(cat);
+    let before = null;
+    for (const sib of $$(".group", sheet)) if (order.indexOf(sib.dataset.cat) > idx) { before = sib; break; }
+    sheet.insertBefore(g, before);
+    return $(".cards", g);
+  }
+  function makeCard(o) {
+    const li = document.createElement("li");
+    li.className = "cardwrap"; li.dataset.key = "w-" + o.key;
+    li.innerHTML = '<span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>' +
+      '<article class="card" data-key="' + o.key + '" id="' + o.key + '" tabindex="0" role="button" data-state="' + (o.state || "open") + '" data-cat="' + o.cat + '" data-by="' + o.by + '">' +
+      '<span class="tick" aria-hidden="true">' + CHECKSVG + "</span>" +
+      '<span class="cbody"><span class="t"></span><span class="sub"><span class="qty"></span><span class="note"></span><span class="byline"></span></span></span>' +
+      '<button class="more" data-act="more">⋯</button></article>';
+    const card = $(".card", li);
+    $(".t", card).textContent = o.title;
+    $(".qty", card).textContent = o.qty || "";
+    $(".note", card).textContent = o.note || "";
+    $(".byline", card).textContent = PEOPLE[o.by] ? PEOPLE[o.by].name : o.by;
+    $(".more", card).setAttribute("aria-label", "More options for " + o.title);
+    relabel(card);
+    return li;
+  }
+  function parseAdd(text) {
+    let qty = "", t = text.trim();
+    const m = t.match(/^(\d+)\s+(.+)$/);
+    if (m) { qty = m[1]; t = m[2]; }
+    return { title: t.charAt(0).toUpperCase() + t.slice(1), qty };
+  }
+  function cleanupGroups() {
+    for (const g of $$(".group", sheet)) if (!$(".card", g)) g.remove();
+  }
+
+  /* ── recount (all computed UI lives in artifact-local islands) ── */
+  function recount() {
+    const cards = $$(".card", sheet);
+    const cart = cards.filter(c => c.dataset.state === "cart").length;
+    for (const g of $$(".group", sheet)) {
+      const n = $$(".card", g).length, k = $$('.card[data-state="cart"]', g).length;
+      const el = $(".gcount", g); if (el) el.textContent = k ? k + "/" + n : String(n);
+    }
+    const p = $("#progress");
+    if (p) p.textContent = cards.length ? cart + " of " + cards.length + " in cart" : "sheet is clean";
+    const fw = $("#finishwrap");
+    if (fw) { if (cart > 0) { fw.hidden = false; $("#finishlabel").textContent = "Finish trip (" + cart + ")"; } else { fw.hidden = true; fw.open = false; } }
+    const host = $("#emptyhost");
+    if (host) {
+      let em = $(".empty", host);
+      if (!cards.length) {
+        if (!em) { em = document.createElement("div"); em.className = "empty"; em.innerHTML = "<b>The sheet is clean.</b>Add the first thing you'd otherwise forget — or bring something back from Trips."; host.appendChild(em); }
+      } else if (em) em.remove();
+    }
+    sizeInk();
+  }
+  function sizeInk() {
+    ink.style.height = sheet.offsetHeight + "px";
+    ink.setAttribute("width", stage.offsetWidth);
+    ink.setAttribute("height", sheet.offsetHeight);
+  }
+
+  /* ── snackbar & undo ───────────────────────────── */
+  let snackEl = null, snackTimer = null;
+  function snack(text, undoFn) {
+    if (snackEl) snackEl.remove();
+    clearTimeout(snackTimer);
+    const s = document.createElement("div");
+    s.className = "snack"; s.setAttribute("role", "status");
+    const span = document.createElement("span"); span.textContent = text; s.appendChild(span);
+    if (undoFn) {
+      const b = document.createElement("button"); b.textContent = "Undo";
+      b.onclick = () => { undoFn(); s.remove(); snackEl = null; };
+      s.appendChild(b);
+    }
+    document.body.appendChild(s); snackEl = s;
+    snackTimer = setTimeout(() => { s.remove(); snackEl = null; }, 6000);
+  }
+
+  /* ── core actions (every mutation runs in a gesture handler) ── */
+  function addCard(title, opts) {
+    const o = Object.assign({ key: uid(), cat: guessCat(title), by: me.id, state: "open" }, parseAdd(title), opts || {});
+    if (!o.title) return null;
+    const list = groupFor(o.cat);
+    const li = makeCard(o);
+    list.appendChild(li);
+    $(".card", li).classList.add("pop");
+    recount(); broadcast(["sheet"]);
+    return $(".card", li);
+  }
+  function toggleCart(card) {
+    const to = card.dataset.state === "cart" ? "open" : "cart";
+    card.dataset.state = to;
+    if (to === "cart" && card.dataset.flag) card.removeAttribute("data-flag");
+    relabel(card); recount();
+    broadcast(["sheet"]);
+    if (TESTBED) ephemeral("touch", {}) ; /* keep-alive noop */
+  }
+  function deleteCard(card, opts) {
+    const wrap = card.closest(".cardwrap");
+    const title = $(".t", card).textContent;
+    const row = document.createElement("li");
+    row.className = "tripitem"; row.dataset.key = "d-" + card.dataset.key; row.dataset.cat = card.dataset.cat;
+    row.innerHTML = '<span class="tit"></span><span class="tprice"></span><button class="bring" data-act="restore">restore</button>';
+    $(".tit", row).textContent = title;
+    const trash = $("#trash");
+    trash.insertBefore(row, trash.firstChild);
+    while ($$(".tripitem", trash).length > 40) trash.lastElementChild.remove();
+    const parent = wrap.parentElement, next = wrap.nextElementSibling;
+    wrap.remove(); cleanupGroups(); recount();
+    broadcast(["sheet", "trash"]);
+    if (!(opts && opts.silent)) snack("Deleted " + title, () => {
+      (parent.isConnected ? parent : groupFor(card.dataset.cat)).insertBefore(wrap, next && next.isConnected ? next : null);
+      row.remove(); recount(); broadcast(["sheet", "trash"]);
+    });
+  }
+  function archiveCard(card, opts) {
+    const wrap = card.closest(".cardwrap");
+    const title = $(".t", card).textContent;
+    let trip = $('#trips .trip[data-key="t-loose"]');
+    if (!trip) trip = makeTrip("t-loose", "Set aside", "");
+    const row = document.createElement("li");
+    row.className = "tripitem"; row.dataset.key = "a-" + card.dataset.key; row.dataset.cat = card.dataset.cat;
+    row.innerHTML = '<span class="tit"></span><span class="tprice"></span><button class="bring" data-act="bring">bring back</button>';
+    $(".tit", row).textContent = title;
+    $(".tripitems", trip).appendChild(row);
+    const parent = wrap.parentElement, next = wrap.nextElementSibling;
+    wrap.remove(); cleanupGroups(); recount();
+    broadcast(["sheet", "trips"]);
+    if (!(opts && opts.silent)) snack("Archived " + title, () => {
+      (parent.isConnected ? parent : groupFor(card.dataset.cat)).insertBefore(wrap, next && next.isConnected ? next : null);
+      row.remove(); if (!$(".tripitem", trip)) trip.remove();
+      recount(); broadcast(["sheet", "trips"]);
+    });
+  }
+  function makeTrip(key, date, totalCents) {
+    const t = document.createElement("section");
+    t.className = "trip"; t.dataset.key = key; t.dataset.date = date; t.dataset.total = totalCents || "";
+    t.innerHTML = '<div class="triphead"><span class="tripdate"></span><span class="tripmeta"></span><span class="triptotal"></span></div><span class="tripsplit"></span><ul class="tripitems"></ul>';
+    $(".tripdate", t).textContent = date;
+    const trips = $("#trips");
+    trips.insertBefore(t, trips.firstChild);
+    return t;
+  }
+  function money(c) { return "$" + (c / 100).toFixed(2); }
+
+  /* finish trip + receipt reconcile */
+  function openFinish() {
+    const body = $("#finishbody");
+    const carted = $$('.card[data-state="cart"]', sheet);
+    body.innerHTML = '<p class="subhead">Close out this run</p>' +
+      '<div class="mrow">' +
+      '<button class="mbtn" id="ft-plain">Archive ' + carted.length + " checked item" + (carted.length > 1 ? "s" : "") + " as a trip</button>" +
+      '<button class="mbtn" id="ft-receipt">Match a receipt first — attach prices & split</button>' +
+      '<label for="ft-paste">Receipt lines (item  price)</label>' +
+      '<input id="ft-paste" type="text" placeholder="e.g.  sourdough 6.49, oat milk 4.99" hidden>' +
+      "</div>";
+    $("#ft-plain").onclick = () => finishTrip(null);
+    $("#ft-receipt").onclick = () => {
+      const inp = $("#ft-paste");
+      if (inp.hidden) {
+        inp.hidden = false;
+        inp.value = carted.map(c => $(".t", c).textContent.toLowerCase() + " " + (2 + Math.round(Math.random() * 800) / 100).toFixed(2)).join(", ");
+        inp.focus();
+        $("#ft-receipt").textContent = "Looks right — match & close the trip";
+      } else finishTrip(inp.value);
+    };
+  }
+  function finishTrip(receiptText) {
+    const carted = $$('.card[data-state="cart"]', sheet);
+    if (!carted.length) return;
+    const date = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    const key = "t" + uid();
+    const prices = {};
+    let total = 0, matched = 0;
+    if (receiptText) {
+      for (const rawLine of receiptText.split(/[,\n]+/)) {
+        const m = rawLine.trim().match(/^(.*?)[\s·]+\$?(\d+(?:\.\d{1,2})?)$/);
+        if (!m) continue;
+        const name = m[1].toLowerCase(), cents = Math.round(parseFloat(m[2]) * 100);
+        let best = null;
+        for (const c of carted) {
+          const t = $(".t", c).textContent.toLowerCase();
+          if (t.includes(name) || name.includes(t) || t.split(/\s+/).some(w => w.length > 3 && name.includes(w))) { best = c; break; }
+        }
+        if (best && !prices[best.dataset.key]) { prices[best.dataset.key] = cents; total += cents; matched++; }
+      }
+    }
+    const trip = makeTrip(key, date, total ? String(total) : "");
+    $(".tripmeta", trip).textContent = carted.length + " item" + (carted.length > 1 ? "s" : "");
+    if (total) {
+      $(".triptotal", trip).textContent = money(total);
+      $(".tripsplit", trip).textContent = "split · " + money(Math.round(total / 2)) + " each";
+    }
+    const itemsUl = $(".tripitems", trip);
+    const undoPayload = [];
+    for (const c of carted) {
+      const wrap = c.closest(".cardwrap");
+      undoPayload.push({ wrap, parent: wrap.parentElement, next: wrap.nextElementSibling });
+      const row = document.createElement("li");
+      row.className = "tripitem"; row.dataset.key = key + "-" + c.dataset.key; row.dataset.cat = c.dataset.cat;
+      row.innerHTML = '<span class="tit"></span><span class="tprice"></span><button class="bring" data-act="bring">bring back</button>';
+      $(".tit", row).textContent = $(".t", c).textContent;
+      if (prices[c.dataset.key]) $(".tprice", row).textContent = money(prices[c.dataset.key]);
+      itemsUl.appendChild(row);
+      wrap.remove();
+    }
+    cleanupGroups(); recount();
+    $("#finishwrap").open = false;
+    $("#tripspanel").open = true;
+    broadcast(["sheet", "trips"]);
+    snack("Trip closed — " + carted.length + " item" + (carted.length > 1 ? "s" : "") + (total ? " · " + money(total) + (matched < carted.length ? " (" + matched + " matched)" : "") : ""), () => {
+      for (const u of undoPayload) (u.parent.isConnected ? u.parent : groupFor($(".card", u.wrap).dataset.cat)).insertBefore(u.wrap, u.next && u.next.isConnected ? u.next : null);
+      trip.remove(); recount(); broadcast(["sheet", "trips"]);
+    });
+  }
+
+  /* ── more menu / edit sheet ────────────────────── */
+  let menuEl = null, scrimEl = null;
+  function closeMenu() { if (menuEl) menuEl.remove(); if (scrimEl) scrimEl.remove(); menuEl = scrimEl = null; }
+  function openMenu(card) {
+    closeMenu();
+    const title = $(".t", card).textContent;
+    scrimEl = document.createElement("div"); scrimEl.className = "scrim"; scrimEl.onclick = closeMenu;
+    menuEl = document.createElement("div"); menuEl.className = "sheetmenu"; menuEl.setAttribute("role", "dialog"); menuEl.setAttribute("aria-label", "Options for " + title);
+    menuEl.innerHTML = "<h2></h2>" +
+      '<div class="mrow">' +
+      '<label for="ed-t">Item</label><input id="ed-t" type="text">' +
+      '<label for="ed-q">Quantity / note</label><input id="ed-q" type="text" placeholder="e.g. 2 · the good one">' +
+      '<label>Aisle</label><div class="catpick" id="ed-cat"></div>' +
+      '<button class="mbtn" id="ed-save">Save changes</button>' +
+      '<button class="mbtn" id="ed-ask">Ask about it in chat</button>' +
+      '<button class="mbtn" id="ed-archive">Archive — keep for later</button>' +
+      '<button class="mbtn danger" id="ed-delete">Delete from the sheet</button>' +
+      "</div>";
+    $("h2", menuEl).textContent = title;
+    document.body.appendChild(scrimEl); document.body.appendChild(menuEl);
+    $("#ed-t", menuEl).value = title;
+    $("#ed-q", menuEl).value = [$(".qty", card).textContent, $(".note", card).textContent].filter(Boolean).join(" · ");
+    const cp = $("#ed-cat", menuEl);
+    for (const [k, n] of CATS) {
+      const b = document.createElement("button");
+      b.textContent = n; b.dataset.cat = k;
+      b.setAttribute("aria-pressed", String(card.dataset.cat === k));
+      b.onclick = () => { $$("button", cp).forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); };
+      cp.appendChild(b);
+    }
+    $("#ed-save", menuEl).onclick = () => {
+      const nt = $("#ed-t", menuEl).value.trim() || title;
+      const nq = $("#ed-q", menuEl).value.trim();
+      const ncat = $('[aria-pressed="true"]', cp).dataset.cat;
+      $(".t", card).textContent = nt;
+      const parts = nq.split("·").map(s => s.trim());
+      $(".qty", card).textContent = /^\d+$/.test(parts[0] || "") ? parts[0] : "";
+      $(".note", card).textContent = /^\d+$/.test(parts[0] || "") ? parts.slice(1).join(" · ") : nq;
+      if (ncat !== card.dataset.cat) {
+        card.dataset.cat = ncat;
+        groupFor(ncat).appendChild(card.closest(".cardwrap"));
+        cleanupGroups();
+      }
+      relabel(card); recount(); broadcast(["sheet"]); closeMenu();
+    };
+    $("#ed-ask", menuEl).onclick = () => { closeMenu(); $("#chatpanel").open = true; sendChat("about “" + title + "” —", card.dataset.key); $("#chatinput").focus(); };
+    $("#ed-archive", menuEl).onclick = () => { closeMenu(); archiveCard(card); };
+    $("#ed-delete", menuEl).onclick = () => { closeMenu(); deleteCard(card); };
+  }
+
+  /* ── selection mode & bulk bar ─────────────────── */
+  let bulkEl = null;
+  function selCards() { return $$('.card[data-local-sel="1"]', sheet); }
+  function clearSel() { selCards().forEach(c => c.removeAttribute("data-local-sel")); updateBulk(); }
+  function updateBulk() {
+    const n = selCards().length;
+    if (!n) { if (bulkEl) bulkEl.remove(); bulkEl = null; return; }
+    if (!bulkEl) {
+      bulkEl = document.createElement("div");
+      bulkEl.className = "bulkbar"; bulkEl.setAttribute("role", "toolbar"); bulkEl.setAttribute("aria-label", "Bulk actions");
+      bulkEl.innerHTML = '<button data-bb="check"></button><button data-bb="archive">Archive</button><button data-bb="delete" class="bb-delete">Delete</button><button data-bb="cancel">Done</button>';
+      document.body.appendChild(bulkEl);
+      bulkEl.onclick = (e) => {
+        const b = e.target.closest("[data-bb]"); if (!b) return;
+        const cards = selCards();
+        if (b.dataset.bb === "cancel") return clearSel();
+        if (b.dataset.bb === "check") { cards.forEach(c => toggleCart(c)); clearSel(); return; }
+        if (b.dataset.bb === "archive") {
+          cards.forEach(c => archiveCard(c, { silent: true })); clearSel();
+          snack("Archived " + cards.length + " items"); return;
+        }
+        if (b.dataset.bb === "delete") {
+          cards.forEach(c => deleteCard(c, { silent: true })); clearSel();
+          snack("Deleted " + cards.length + " items — they're in Recently deleted"); return;
+        }
+      };
+    }
+    $('[data-bb="check"]', bulkEl).textContent = "Check " + n;
+  }
+
+  /* ── pointer: tap / swipe / long-press on cards ── */
+  let pd = null;
+  document.addEventListener("pointerdown", (e) => {
+    if (document.body.dataset.localTool === "pen") return;
+    const card = e.target.closest(".card");
+    if (!card || e.target.closest("button")) return;
+    pd = { card, x: e.clientX, y: e.clientY, t: Date.now(), moved: false, long: false };
+    pd.timer = setTimeout(() => {
+      if (pd && !pd.moved) {
+        pd.long = true;
+        card.dataset.localSel = card.dataset.localSel === "1" ? "" : "1";
+        if (card.dataset.localSel !== "1") card.removeAttribute("data-local-sel");
+        updateBulk();
+        if (navigator.vibrate) navigator.vibrate(8);
+      }
+    }, 480);
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!pd) return;
+    const dx = e.clientX - pd.x, dy = e.clientY - pd.y;
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      pd.moved = true; clearTimeout(pd.timer);
+      pd.card.setAttribute("data-local-swipe", "1");
+      pd.card.style.transform = "translateX(" + Math.max(-176, Math.min(90, dx)) + "px)";
+      pd.dx = dx;
+      e.preventDefault();
+    } else if (Math.abs(dy) > 10) { clearTimeout(pd.timer); }
+  }, { passive: false });
+  document.addEventListener("pointerup", (e) => {
+    if (!pd) return;
+    clearTimeout(pd.timer);
+    const { card, moved, long, dx = 0 } = pd; pd = null;
+    card.style.transform = ""; card.removeAttribute("data-local-swipe");
+    if (long) return;
+    if (moved) {
+      if (dx < -70) {
+        if (dx < -140) deleteCard(card); else archiveCard(card);
+      } else if (dx > 60) { toggleCart(card); }
+      return;
+    }
+    if (selCards().length) {
+      card.dataset.localSel = card.dataset.localSel === "1" ? "" : "1";
+      if (card.dataset.localSel !== "1") card.removeAttribute("data-local-sel");
+      updateBulk(); return;
+    }
+    toggleCart(card);
+  });
+  document.addEventListener("pointercancel", () => { if (pd) { clearTimeout(pd.timer); pd.card.style.transform = ""; pd = null; } });
+
+  /* buttons via delegation */
+  document.addEventListener("click", (e) => {
+    const act = e.target.closest("[data-act]");
+    if (!act) return;
+    const card = act.closest(".card") || (act.closest(".cardwrap") && $(".card", act.closest(".cardwrap")));
+    if (act.dataset.act === "more" && card) return openMenu(card);
+    if (act.dataset.act === "archive" && card) return archiveCard(card);
+    if (act.dataset.act === "delete" && card) return deleteCard(card);
+    if (act.dataset.act === "bring" || act.dataset.act === "restore") {
+      const row = act.closest(".tripitem");
+      const title = $(".tit", row).textContent;
+      addCard(title, { cat: row.dataset.cat || guessCat(title) });
+      const trip = row.closest(".trip");
+      row.remove();
+      if (trip && !$(".tripitem", trip)) trip.remove();
+      recount(); broadcast(["trips", "trash", "sheet"]);
+      snack("“" + title + "” is back on the sheet");
+      return;
+    }
+    if (act.classList.contains("cardref")) {
+      const target = $('[data-key="' + act.dataset.ref + '"]', sheet);
+      if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.classList.add("remote-pulse"); setTimeout(() => target.classList.remove("remote-pulse"), 1300); }
+    }
+  });
+  document.addEventListener("click", (e) => {
+    const ref = e.target.closest(".cardref");
+    if (!ref) return;
+    const target = $('[data-key="' + ref.dataset.ref + '"]', sheet);
+    if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.classList.add("remote-pulse"); setTimeout(() => target.classList.remove("remote-pulse"), 1300); }
+  });
+
+  /* chat reactions via long-press → simple dblclick/right-click + long-press */
+  let mp = null;
+  document.addEventListener("pointerdown", (e) => {
+    const msg = e.target.closest(".msg"); if (!msg) return;
+    mp = setTimeout(() => { reactMenu(msg); }, 480);
+  });
+  document.addEventListener("pointerup", () => clearTimeout(mp));
+  document.addEventListener("pointermove", () => clearTimeout(mp));
+  function reactMenu(msg) {
+    closeMenu();
+    scrimEl = document.createElement("div"); scrimEl.className = "scrim"; scrimEl.onclick = closeMenu;
+    menuEl = document.createElement("div"); menuEl.className = "sheetmenu"; menuEl.setAttribute("role", "dialog"); menuEl.setAttribute("aria-label", "React");
+    menuEl.innerHTML = '<h2>React</h2><div class="mrow" style="flex-direction:row">' +
+      '<button class="mbtn" data-r="up" style="font-size:22px">👍</button>' +
+      '<button class="mbtn" data-r="q" style="font-size:22px">❓</button>' +
+      '<button class="mbtn" data-r="yum" style="font-size:22px">😋</button></div>';
+    document.body.appendChild(scrimEl); document.body.appendChild(menuEl);
+    menuEl.onclick = (e) => {
+      const b = e.target.closest("[data-r]"); if (!b) return;
+      const slot = $('.reacts [data-r="' + b.dataset.r + '"]', msg);
+      const emo = { up: "👍", q: "❓", yum: "😋" }[b.dataset.r];
+      const m2 = slot.textContent.match(/(\d+)/);
+      slot.textContent = emo + " " + (m2 ? +m2[1] + 1 : 1);
+      broadcast(["chat"]); closeMenu();
+    };
+  }
+
+  /* ── chat ──────────────────────────────────────── */
+  function fmtTime(ts) {
+    return new Date(ts).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+  function sendChat(text, refKey) {
+    text = (text || "").trim();
+    if (!text) return;
+    const log = $("#chatlog");
+    const d = document.createElement("div");
+    d.className = "msg"; d.dataset.key = "m" + uid(); d.dataset.by = me.id; d.dataset.t = String(Date.now());
+    d.setAttribute("data-local-mine", "1");
+    d.innerHTML = '<span class="mhead"><span class="mby"></span><span class="mt"></span></span><span class="mtext"></span><span class="reacts"><span data-r="up"></span><span data-r="q"></span><span data-r="yum"></span></span>';
+    $(".mby", d).textContent = me.name;
+    $(".mt", d).textContent = fmtTime(Date.now());
+    $(".mtext", d).textContent = text;
+    if (refKey) {
+      const refCard = $('[data-key="' + refKey + '"]', sheet);
+      if (refCard) {
+        const r = document.createElement("span");
+        r.className = "cardref"; r.dataset.ref = refKey; r.setAttribute("role", "button"); r.setAttribute("tabindex", "0");
+        r.textContent = "↳ " + $(".t", refCard).textContent;
+        d.appendChild(r);
+      }
+    }
+    log.appendChild(d);
+    log.parentElement.scrollTop = log.parentElement.scrollHeight;
+    broadcast(["chat"]);
+    if (TESTBED) ephemeral("typing", { on: false });
+  }
+  $("#chatsendbtn").addEventListener("click", () => { const i = $("#chatinput"); sendChat(i.value); i.value = ""; });
+  $("#chatinput").addEventListener("keydown", (e) => { if (e.key === "Enter") { sendChat(e.target.value); e.target.value = ""; } });
+  $("#chatinput").addEventListener("input", (e) => {
+    ephemeral("typing", { on: !!e.target.value });
+    clearTimeout(typingTimer); typingTimer = setTimeout(() => ephemeral("typing", { on: false }), 2200);
+  });
+  $("#chatpanel").addEventListener("toggle", () => {
+    if ($("#chatpanel").open) { unread = 0; const b = $("#chatbadge"); b.classList.remove("on"); b.textContent = ""; $("#tripspanel").open = false; }
+  });
+  $("#tripspanel").addEventListener("toggle", () => { if ($("#tripspanel").open) $("#chatpanel").open = false; });
+  $("#finishwrap").addEventListener("toggle", () => { if ($("#finishwrap").open) { $("#chatpanel").open = false; $("#tripspanel").open = false; openFinish(); } });
+
+  /* ── quick add ─────────────────────────────────── */
+  const addinput = $("#addinput");
+  function doAdd() {
+    const v = addinput.value.trim();
+    if (!v) { addinput.focus(); return; }
+    const c = addCard(v);
+    addinput.value = "";
+    ephemeral("ghost", { text: "" });
+    if (c) c.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    addinput.focus();
+  }
+  $("#addbtn").addEventListener("click", doAdd);
+  addinput.addEventListener("keydown", (e) => { if (e.key === "Enter") doAdd(); });
+  addinput.addEventListener("input", () => ephemeral("ghost", { text: addinput.value.trim() }));
+  addinput.addEventListener("blur", () => ephemeral("ghost", { text: "" }));
+  (function renderSugg() {
+    const host = $("#sugg"); if (!host) return;
+    for (const s of SUGGESTIONS) {
+      const b = document.createElement("button");
+      b.className = "schip"; b.textContent = s;
+      b.onclick = () => { addCard(s); };
+      host.appendChild(b);
+    }
+  })();
+
+  /* ── tools: pen & store mode ───────────────────── */
+  $("#pentool").addEventListener("click", () => {
+    const on = document.body.dataset.localTool === "pen";
+    if (on) { delete document.body.dataset.localTool; $("#pentool").setAttribute("aria-pressed", "false"); }
+    else { document.body.dataset.localTool = "pen"; $("#pentool").setAttribute("aria-pressed", "true"); }
+  });
+  $("#storetool").addEventListener("click", () => {
+    const on = document.body.dataset.localMode === "store";
+    if (on) { delete document.body.dataset.localMode; $("#storetool").setAttribute("aria-pressed", "false"); }
+    else { document.body.dataset.localMode = "store"; $("#storetool").setAttribute("aria-pressed", "true"); delete document.body.dataset.localTool; $("#pentool").setAttribute("aria-pressed", "false"); }
+  });
+
+  /* ── ink: draw, classify, functional gestures ──── */
+  let stroke = null;
+  function stagePoint(e) {
+    const r = stage.getBoundingClientRect();
+    return [Math.round(e.clientX - r.left), Math.round(e.clientY - r.top)];
+  }
+  function pathD(pts) {
+    if (pts.length < 2) return "M " + pts[0][0] + " " + pts[0][1] + " l 0.1 0";
+    let d = "M " + pts[0][0] + " " + pts[0][1];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      d += " Q " + pts[i][0] + " " + pts[i][1] + " " + Math.round(mx) + " " + Math.round(my);
+    }
+    const last = pts[pts.length - 1];
+    d += " L " + last[0] + " " + last[1];
+    return d;
+  }
+  /* live preview draws on a per-viewer overlay (script-appended to <body> stays
+     local in live-doc mode); only the finished stroke lands in the shared #ink. */
+  let overlay = null;
+  function penOverlay() {
+    const r = stage.getBoundingClientRect();
+    if (!overlay) {
+      overlay = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      overlay.id = "inkpreview";
+      overlay.style.cssText = "position:absolute;pointer-events:none;z-index:4;";
+      document.body.appendChild(overlay);
+    }
+    overlay.style.left = r.left + window.scrollX + "px";
+    overlay.style.top = r.top + window.scrollY + "px";
+    overlay.style.width = r.width + "px";
+    overlay.style.height = sheet.offsetHeight + "px";
+    overlay.setAttribute("width", r.width);
+    overlay.setAttribute("height", sheet.offsetHeight);
+    return overlay;
+  }
+  ink.addEventListener("pointerdown", (e) => {
+    if (document.body.dataset.localTool !== "pen") return;
+    e.preventDefault();
+    ink.setPointerCapture(e.pointerId);
+    const host = penOverlay();
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    el.setAttribute("fill", "none");
+    el.setAttribute("stroke", me.id === "A" ? "#B4552F" : "#33628C");
+    el.setAttribute("stroke-width", "3.5");
+    el.setAttribute("stroke-linecap", "round");
+    el.setAttribute("stroke-linejoin", "round");
+    host.appendChild(el);
+    stroke = { pts: [stagePoint(e)], el };
+  });
+  ink.addEventListener("pointermove", (e) => {
+    if (!stroke) return;
+    const p = stagePoint(e);
+    const last = stroke.pts[stroke.pts.length - 1];
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 3) return;
+    stroke.pts.push(p);
+    const d = pathD(stroke.pts);
+    stroke.el.setAttribute("d", d);
+    if (stroke.pts.length % 4 === 0) ephemeral("pen", { d });
+  });
+  ink.addEventListener("pointerup", () => {
+    if (!stroke) return;
+    const { pts, el } = stroke; stroke = null;
+    el.remove();
+    ephemeral("pen", { done: true });
+    const verdict = classify(pts);
+    if (verdict.kind === "strike") {
+      toggleCart(verdict.card);
+      snack("✓ " + $(".t", verdict.card).textContent + " — struck off");
+      return;
+    }
+    if (verdict.kind === "scribble") {
+      const c = verdict.card;
+      snack("Scribbled out “" + $(".t", c).textContent + "” — delete it?", null);
+      const s = snackEl;
+      const b = document.createElement("button"); b.textContent = "Delete";
+      b.onclick = () => { deleteCard(c); };
+      s.appendChild(b);
+      return;
+    }
+    if (verdict.kind === "circle") {
+      const c = verdict.card;
+      if (c.dataset.flag === "nudge") c.removeAttribute("data-flag"); else c.dataset.flag = "nudge";
+      relabel(c); broadcast(["sheet"]);
+      snack("Nudged " + $(".t", c).textContent);
+      return;
+    }
+    if (verdict.kind === "dot") return;
+    const fin = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    fin.setAttribute("d", pathD(pts));
+    fin.setAttribute("data-by", me.id);
+    fin.setAttribute("data-key", "k" + uid());
+    ink.appendChild(fin);
+    setTimeout(() => { fin.setAttribute("data-faded", "1"); }, 2400);
+    broadcast(["ink"]);
+    lastStrokeEl = fin;
+  });
+  let lastStrokeEl = null;
+  function classify(pts) {
+    if (pts.length < 4) return { kind: "dot" };
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+    const w = maxx - minx, h = maxy - miny;
+    let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    let flips = 0;
+    for (let i = 2; i < pts.length; i++) {
+      const a = pts[i - 1][0] - pts[i - 2][0], b = pts[i][0] - pts[i - 1][0];
+      if (a * b < 0 && Math.abs(a) > 2 && Math.abs(b) > 2) flips++;
+    }
+    const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+    const stageR = stage.getBoundingClientRect();
+    const hit = document.elementsFromPoint(cx + stageR.left, cy + stageR.top).find(n => n.classList && n.classList.contains("card"));
+    const card = hit || null;
+    const closed = Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < Math.max(46, len * 0.18);
+    if (card) {
+      const cr = card.getBoundingClientRect();
+      if (h < 44 && w > cr.width * 0.5 && flips <= 2) return { kind: "strike", card };
+      if (flips >= 5 && len > w * 2.2) return { kind: "scribble", card };
+      if (closed && w > cr.width * 0.35 && h > cr.height * 0.6 && flips <= 4) return { kind: "circle", card };
+    }
+    return { kind: "doodle" };
+  }
+
+  /* ── keyboard ──────────────────────────────────── */
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input,textarea")) {
+      if (e.key === "Escape") e.target.blur();
+      return;
+    }
+    if (e.key === "/") { e.preventDefault(); addinput.focus(); return; }
+    const cards = $$(".card", sheet);
+    const cur = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("card") ? document.activeElement : null;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const i = cur ? cards.indexOf(cur) : -1;
+      const n = cards[e.key === "ArrowDown" ? Math.min(cards.length - 1, i + 1) : Math.max(0, i - 1)];
+      if (n) n.focus();
+      return;
+    }
+    if (!cur) return;
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleCart(cur); }
+    if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); deleteCard(cur); }
+    if (e.key.toLowerCase() === "e") archiveCard(cur);
+    if (e.key.toLowerCase() === "z" && (e.metaKey || e.ctrlKey) && lastStrokeEl) { lastStrokeEl.remove(); lastStrokeEl = null; broadcast(["ink"]); }
+    if (e.key === "Escape") clearSel();
+  });
+
+  /* ── seed for perf persona ─────────────────────── */
+  if (TESTBED && Q.get("seed") === "big") {
+    const cats = CATS.map(c => c[0]);
+    for (let i = 0; i < 120; i++) {
+      const cat = cats[i % cats.length];
+      const li = makeCard({ key: "perf" + i, title: "Bulk item " + (i + 1), cat, by: i % 2 ? "A" : "B", qty: i % 3 ? "" : String(1 + (i % 5)) });
+      groupFor(cat).appendChild(li);
+    }
+  }
+
+  /* ── first run ─────────────────────────────────── */
+  try {
+    if (!localStorage.getItem("sheet.seen")) { const c = $("#coach"); if (c) c.hidden = false; localStorage.setItem("sheet.seen", "1"); }
+  } catch (e) {}
+  for (const m of $$("#chatlog .msg")) if (m.dataset.by === me.id) m.setAttribute("data-local-mine", "1");
+  recount();
+  setPresence([{ name: me.name, id: me.id, live: 1 }]);
+  if (TESTBED) connectTestbed();
+  window.addEventListener("resize", sizeInk);
+})();
+</script>
