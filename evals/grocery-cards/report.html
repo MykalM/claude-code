@@ -1,0 +1,231 @@
+<title>Grocery Cards, Graded</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,620;1,9..144,500&display=swap">
+<style>
+  :root {
+    --paper: #F6F2EA;
+    --card: #FFFEFA;
+    --ink: #26221B;
+    --ink-soft: rgba(38,34,27,.68);
+    --ink-faint: rgba(38,34,27,.46);
+    --rule: rgba(38,34,27,.13);
+    --rule-strong: rgba(38,34,27,.24);
+    --acc: #B4552F;
+    --acc-soft: rgba(180,85,47,.12);
+    --blue: #33628C;
+    --green: #4A7A57;
+    --green-soft: rgba(74,122,87,.13);
+    --amber: #96702F;
+    --amber-soft: rgba(150,112,47,.13);
+    --danger: #9C3D2E;
+    --danger-soft: rgba(156,61,46,.12);
+    --meter-empty: rgba(38,34,27,.14);
+    --shadow: 0 1px 2px rgba(38,34,27,.05), 0 10px 28px -16px rgba(38,34,27,.3);
+    --display: "Fraunces", Georgia, "Iowan Old Style", serif;
+    --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --data: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #16130E; --card: #211D15;
+      --ink: #F2ECDF; --ink-soft: rgba(242,236,223,.7); --ink-faint: rgba(242,236,223,.48);
+      --rule: rgba(242,236,223,.14); --rule-strong: rgba(242,236,223,.26);
+      --acc: #E0805A; --acc-soft: rgba(224,128,90,.15);
+      --blue: #7FA8CE; --green: #7FB48D; --green-soft: rgba(127,180,141,.15);
+      --amber: #C9A15E; --amber-soft: rgba(201,161,94,.14);
+      --danger: #D97C66; --danger-soft: rgba(217,124,102,.15);
+      --meter-empty: rgba(242,236,223,.16);
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 30px -16px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #16130E; --card: #211D15;
+    --ink: #F2ECDF; --ink-soft: rgba(242,236,223,.7); --ink-faint: rgba(242,236,223,.48);
+    --rule: rgba(242,236,223,.14); --rule-strong: rgba(242,236,223,.26);
+    --acc: #E0805A; --acc-soft: rgba(224,128,90,.15);
+    --blue: #7FA8CE; --green: #7FB48D; --green-soft: rgba(127,180,141,.15);
+    --amber: #C9A15E; --amber-soft: rgba(201,161,94,.14);
+    --danger: #D97C66; --danger-soft: rgba(217,124,102,.15);
+    --meter-empty: rgba(242,236,223,.16);
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 30px -16px rgba(0,0,0,.7);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--body); font-size: 16.5px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 22px 90px; }
+  .measure { max-width: 68ch; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 620; letter-spacing: -.01em; text-wrap: balance; }
+  p { margin: 0 0 1em; }
+  a { color: var(--acc); }
+  code { font-family: var(--data); font-size: .85em; background: var(--acc-soft); padding: 1px 5px; border-radius: 4px; }
+  .eyebrow { font-family: var(--data); font-size: 11.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 12px; }
+
+  header { padding: 64px 0 34px; border-bottom: 1px solid var(--rule); }
+  header h1 { font-size: clamp(36px, 6vw, 54px); line-height: 1.05; margin: 0 0 18px; }
+  .stand { font-size: clamp(17px, 2.1vw, 20px); color: var(--ink-soft); max-width: 58ch; margin: 0 0 26px; }
+  .byline { font-family: var(--data); font-size: 12px; color: var(--ink-faint); }
+
+  .gradebar { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin: 26px 0 0; }
+  .gradetile {
+    background: var(--card); border: 1px solid var(--rule-strong); border-radius: 8px;
+    box-shadow: var(--shadow); padding: 18px 26px; display: flex; align-items: baseline; gap: 10px;
+  }
+  .gradetile .n { font-family: var(--display); font-weight: 620; font-size: 62px; line-height: 1; color: var(--acc); font-variant-numeric: tabular-nums; }
+  .gradetile .of { font-size: 15px; color: var(--ink-faint); }
+  .gradenote { font-size: 13.5px; color: var(--ink-soft); max-width: 34ch; }
+  .gradenote b { color: var(--ink); }
+
+  section { padding: 46px 0 6px; }
+  section > h2 { font-size: clamp(24px, 3vw, 31px); margin: 0 0 6px; }
+  .kicker { color: var(--ink-faint); font-size: 15px; margin: 0 0 24px; max-width: 60ch; }
+
+  /* rubric */
+  .rubric { display: grid; gap: 0; border: 1px solid var(--rule-strong); border-radius: 8px; overflow: hidden; background: var(--card); box-shadow: var(--shadow); }
+  .rrow { display: grid; grid-template-columns: minmax(150px, 1fr) auto auto; gap: 8px 16px; align-items: center; padding: 13px 18px; border-bottom: 1px solid var(--rule); }
+  .rrow:last-child { border-bottom: 0; }
+  .rrow .dim { font-weight: 650; font-size: 15px; }
+  .rrow .why { grid-column: 1 / -1; font-size: 13.5px; color: var(--ink-soft); margin-top: -2px; }
+  .rrow .conf { font-family: var(--data); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+  .meter { display: inline-flex; gap: 3px; }
+  .meter i { width: 13px; height: 13px; border-radius: 3px; background: var(--meter-empty); }
+  .meter i.on { background: var(--acc); }
+  .rrow .score { font-family: var(--data); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink); min-width: 3ch; text-align: right; }
+  .rrow.total { background: var(--acc-soft); }
+  .rrow.total .dim { font-family: var(--display); font-size: 17px; }
+
+  /* issues */
+  .issue { border: 1px solid var(--rule); border-left: 4px solid var(--rule-strong); border-radius: 8px; background: var(--card); padding: 13px 16px; margin: 0 0 10px; }
+  .issue.p0 { border-left-color: var(--danger); }
+  .issue.p1 { border-left-color: var(--amber); }
+  .issue.p2, .issue.p3 { border-left-color: var(--rule-strong); }
+  .ihead { display: flex; gap: 9px; align-items: baseline; flex-wrap: wrap; }
+  .sev { font-family: var(--data); font-size: 10.5px; font-weight: 700; letter-spacing: .07em; padding: 2px 7px; border-radius: 4px; }
+  .p0 .sev { background: var(--danger-soft); color: var(--danger); }
+  .p1 .sev { background: var(--amber-soft); color: var(--amber); }
+  .p2 .sev, .p3 .sev { background: var(--acc-soft); color: var(--ink-soft); }
+  .ihead b { font-size: 15px; }
+  .itag { font-family: var(--data); font-size: 10.5px; color: var(--ink-faint); letter-spacing: .05em; }
+  .issue p { font-size: 14px; color: var(--ink-soft); margin: 5px 0 0; }
+  .whobar { font-size: 12.5px; color: var(--ink-faint); margin-top: 5px; }
+
+  /* plan */
+  .phase { margin: 26px 0 8px; }
+  .phase h3 { font-size: 20px; margin: 0 0 4px; }
+  .phase .sub { font-size: 14px; color: var(--ink-faint); margin: 0 0 14px; }
+  ol.plan { list-style: none; margin: 0; padding: 0; counter-reset: p; }
+  ol.plan li { counter-increment: p; display: grid; grid-template-columns: 32px 1fr; gap: 14px; padding: 0 0 16px; }
+  ol.plan li::before { content: counter(p); font-family: var(--data); font-size: 12.5px; color: var(--acc); border: 1px solid var(--rule-strong); border-radius: 4px; height: 26px; display: grid; place-items: center; }
+  ol.plan b { font-size: 15.5px; }
+  ol.plan .eff { font-family: var(--data); font-size: 11px; color: var(--ink-faint); margin-left: 6px; }
+  ol.plan p { font-size: 14.5px; color: var(--ink-soft); margin: 3px 0 0; }
+
+  /* wow table */
+  .tblwrap { overflow-x: auto; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--card); box-shadow: var(--shadow); }
+  table.wow { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.wow th { text-align: left; font-family: var(--data); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); font-weight: 500; padding: 12px 14px 8px; border-bottom: 1px solid var(--rule); }
+  table.wow td { padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-soft); }
+  table.wow tr:last-child td { border-bottom: 0; }
+  table.wow td:first-child { color: var(--ink); font-weight: 650; white-space: nowrap; }
+  tr.pick td { background: var(--green-soft); }
+
+  .pull { margin: 26px 0; padding: 22px 26px; background: var(--card); border-left: 3px solid var(--acc); border-radius: 0 8px 8px 0; box-shadow: var(--shadow); }
+  .pull p { font-family: var(--display); font-size: clamp(18px, 2.4vw, 22px); line-height: 1.4; margin: 0; }
+  .pull .sub2 { font-family: var(--body); font-size: 14px; color: var(--ink-soft); margin-top: 10px; line-height: 1.55; }
+
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 22px 0; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; border: 1px solid var(--rule-strong); border-radius: 12px; box-shadow: var(--shadow); display: block; }
+  .shots figcaption { font-size: 12.5px; color: var(--ink-faint); margin-top: 6px; }
+
+  .cta { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 12px 18px; font-weight: 650; font-size: 15px; text-decoration: none; }
+  .cta:hover { opacity: .92; }
+
+  footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-faint); }
+  footer a { color: var(--ink-soft); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Trevio · grocery cards · end-to-end evaluation</p>
+  <h1>Grocery Cards, Graded</h1>
+  <p class="stand"><!--STAND--></p>
+  <div class="gradebar">
+    <div class="gradetile" role="img" aria-label="Overall grade: GRADE-ARIA out of 7">
+      <span class="n"><!--GRADE-NUM--></span><span class="of">of 7</span>
+    </div>
+    <p class="gradenote"><b>Provisional, evidence-based.</b> The trevio codebase is unreachable from cloud sessions; every unverifiable claim below is tagged <code>verify</code> and folds into a one-paste rerun prompt.</p>
+  </div>
+  <p class="byline" style="margin-top:22px">20 Aug 2026 · evidence pass + reference implementation + 8 agents (5 user personas, 3 UI experts)</p>
+</header>
+
+<section>
+  <p class="eyebrow">Method</p>
+  <h2>How this was evaluated</h2>
+  <div class="measure">
+    <p>The grocery feature lives in <code>mykalmorton/trevio</code>, which cloud sessions cannot reach (the Claude GitHub App covers <code>MykalM/*</code> only, and no public Trevio deployment exists). So the evaluation stands on three legs, each honest about what it is:</p>
+    <p><b>1 · Evidence.</b> Everything establishable about the current feature: your own complaint list (treated as fact), the "How Far" memo written against the shipped code, session history, the Split mock.</p>
+    <p><b>2 · A reference implementation.</b> <a href="https://claude.ai/code/artifact/6a316f29-1d18-405d-a5cd-5883a35159cf">Sheet Seven</a> — a working collaborative grocery sheet demonstrating the target: full card lifecycle, functional ink, chat, trips. The plan below is demonstrated, not described.</p>
+    <p><b>3 · Eight agents.</b> Five user personas (a couple on two simultaneous phones, a mid-store solo shopper, a cold-start new user, a six-week power user, an accessibility auditor) drove it in real browsers; three UI experts (spacing/layout, typography/hierarchy, motion/feel) measured the craft with computed styles and instrumented gestures.</p>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">The grade</p>
+  <h2>Rubric</h2>
+  <p class="kicker">Weighted toward the two things you asked about — lifecycle and real-time — because those are also what a couple touches every day.</p>
+  <div class="rubric">
+    <!--RUBRIC-ROWS-->
+  </div>
+  <!--PERSONA-ADJUSTMENTS-->
+</section>
+
+<section>
+  <p class="eyebrow">Findings</p>
+  <h2>The issue log</h2>
+  <p class="kicker">Founder-reported facts first, then what the agents established. <code>verify</code> = only the real app can confirm; the rerun prompt covers every one.</p>
+  <!--ISSUES-->
+</section>
+
+<section>
+  <p class="eyebrow">The plan</p>
+  <h2>From here to 7</h2>
+  <p class="kicker">Every item is demonstrated in Sheet Seven and mapped to what the evidence says Trevio already has. Effort: S &lt; 1 day · M = days · L ≈ 1–2 weeks.</p>
+  <!--PLAN-->
+</section>
+
+<section>
+  <p class="eyebrow">The wow</p>
+  <h2>One wow feature</h2>
+  <!--WOW-->
+</section>
+
+<section>
+  <p class="eyebrow">The demo</p>
+  <h2>Sheet Seven — the target, running</h2>
+  <div class="measure">
+    <p>A collaborative reference implementation of the sheet at a 7 — cards you can finally delete and archive (with undo and a browsable trip history), ink that <em>does</em> things (strike a card to check it, scribble to delete, circle to nudge), a chat that respects the sheet, ghost typing, receipt matching with a split chip. It is a live shared artifact: open it on your phone, share it with your partner, and you are both on the same sheet.</p>
+    <p><a class="cta" href="https://claude.ai/code/artifact/6a316f29-1d18-405d-a5cd-5883a35159cf">Open Sheet Seven</a></p>
+  </div>
+  <div class="shots">
+    <!--SHOTS-->
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">Next</p>
+  <h2>Verification path</h2>
+  <div class="measure">
+    <p>Every <code>verify</code> item folds into one paste-ready prompt: <code>evals/grocery-cards/rerun/local-eval-prompt.md</code> in the PR — run it in your trevio checkout on the MacBook. One-time fix so cloud sessions can do this end-to-end next time: GitHub → Settings → Applications → Claude → Repository access → add <code>mykalmorton/trevio</code>.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Sources: founder brief (verbatim complaints, treated as fact) · "How Far — the errand, not the dot" (Aug 2026, written against shipped trevio source) · account session history Aug 14–20 · "Split — pick and pay your items" (Jul 2026) · App Store/web search "Trevio" (no public deployment; hits are unrelated: <a href="https://hellotrepo.com/">Trepo</a>, <a href="https://apps.apple.com/us/app/tevio/id1635969325">Tevio</a>, <a href="https://trevio.ai/">trevio.ai</a>) · raw agent findings in <code>evals/grocery-cards/personas/findings.json</code> (PR #1 on MykalM/claude-code).</p>
+</footer>
+
+</div>
