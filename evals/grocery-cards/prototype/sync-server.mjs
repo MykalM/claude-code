@@ -13,15 +13,17 @@
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 const PORT = Number(process.argv[2] || 4780);
-const PAGE = join(dirname(fileURLToPath(import.meta.url)), "grocery-cards.html");
+const HERE = dirname(fileURLToPath(import.meta.url));
+const PAGE = join(HERE, "grocery-cards.html");
+const CORE = resolve(HERE, "../phase0/sheet-core.mjs");
 
 const rooms = new Map(); // name -> {v, regions, clients:Map(res->{user,id})}
 function room(name) {
   let r = rooms.get(name);
-  if (!r) { r = { v: 0, regions: {}, clients: new Map() }; rooms.set(name, r); }
+  if (!r) { r = { v: 0, regions: {}, ops: [], clients: new Map() }; rooms.set(name, r); }
   return r;
 }
 function roster(r) {
@@ -58,7 +60,7 @@ createServer(async (req, res) => {
     res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
     const me = { user: url.searchParams.get("user") || "guest", id: url.searchParams.get("id") || "B" };
     r.clients.set(res, me);
-    send(res, { type: "init", v: r.v, regions: r.regions, users: roster(r) });
+    send(res, { type: "init", v: r.v, regions: r.regions, ops: r.ops, users: roster(r) });
     fanout(r, { type: "presence", users: roster(r) });
     req.on("close", () => { r.clients.delete(res); fanout(r, { type: "presence", users: roster(r) }); });
     return;
@@ -72,6 +74,25 @@ createServer(async (req, res) => {
     res.writeHead(200).end('{"ok":1,"v":' + rr.v + "}");
     return;
   }
+  // Op-based transport (?sync=ops): the server relays operations and keeps a
+  // log so a late joiner can replay the room. Contrast with /commit above,
+  // which ships whole-region snapshots — the transport the evaluation broke.
+  if (url.pathname === "/ops" && req.method === "POST") {
+    const b = await body(req);
+    const rr = room(b.room || url.searchParams.get("room") || "main");
+    const incoming = Array.isArray(b.ops) ? b.ops : [];
+    const seen = new Set(rr.ops.map((o) => o.id));
+    for (const op of incoming) if (!seen.has(op.id)) rr.ops.push(op);
+    rr.v++;
+    fanout(rr, { type: "ops", v: rr.v, by: b.by, ops: incoming }, b.by);
+    res.writeHead(200).end(JSON.stringify({ ok: 1, v: rr.v, applied: incoming.length }));
+    return;
+  }
+  if (url.pathname === "/sheet-core.mjs") {
+    res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" });
+    res.end(readFileSync(CORE, "utf8"));
+    return;
+  }
   if (url.pathname === "/ephemeral" && req.method === "POST") {
     const b = await body(req);
     const rr = room(b.room || url.searchParams.get("room") || "main");
@@ -81,7 +102,7 @@ createServer(async (req, res) => {
   }
   if (url.pathname === "/state") {
     res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ v: r.v, users: roster(r), regions: Object.keys(r.regions), rooms: [...rooms.keys()] }));
+    res.end(JSON.stringify({ v: r.v, users: roster(r), regions: Object.keys(r.regions), ops: r.ops.length, rooms: [...rooms.keys()] }));
     return;
   }
   res.writeHead(404).end("not found");

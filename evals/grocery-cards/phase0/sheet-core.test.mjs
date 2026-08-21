@@ -293,3 +293,22 @@ test("per-op payload is orders of magnitude smaller than a whole-sheet snapshot"
   assert.ok(snapshot / perOp > 40, `snapshot is ${(snapshot / perOp).toFixed(0)}x an op — the reason snapshot sync was ruled out`);
   console.log(`      · one tap: ${perOp} B  ·  whole-sheet snapshot: ${(snapshot / 1024).toFixed(1)} KB  ·  ${(snapshot / perOp).toFixed(0)}x`);
 });
+
+test("undoing a closed trip returns its items to the sheet on both devices", () => {
+  const { A, B, sync } = pair();
+  A.add({ id: "x", title: "Rice" });
+  A.add({ id: "y", title: "Beans" });
+  A.check("x"); A.check("y");
+  sync();
+  const [tripOp] = A.finishTrip({ ids: ["x", "y"], date: "Thu" });
+  sync();
+  assert.equal(B.visible().length, 0, "the sweep reaches the partner");
+
+  A.reopenTrip(tripOp.trip.id);
+  sync();
+  for (const s of [A, B]) {
+    assert.equal(s.visible().length, 2, "undo returns both items");
+    assert.equal(s.closedTrips().length, 0, "and the trip record is no longer listed");
+  }
+  assert.equal(A.fingerprint(), B.fingerprint());
+});

@@ -648,7 +648,9 @@
   const stats = (window.__stats = { commitsSent: 0, commitsApplied: 0, lastApplyAt: 0, lastApplyRegions: [], ephemeral: 0 });
   let es = null;
   function post(path, body) {
-    return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
+    return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then((res) => ({ ok: res.ok }))
+      .catch(() => ({ ok: false }));
   }
   function regionHTML(r) {
     const el = REGIONS[r];
@@ -663,6 +665,7 @@
   }
   function broadcast(regions) {
     if (!TESTBED || applying) return;
+    if (OPS) { regions = regions.filter((r) => r !== "sheet" && r !== "trips" && r !== "trash"); if (!regions.length) return; }
     const payload = {};
     for (const r of regions) if (REGIONS[r]) payload[r] = regionHTML(r);
     docv++;
@@ -677,8 +680,15 @@
     es = new EventSource("/events?room=" + encodeURIComponent(ROOM) + "&user=" + encodeURIComponent(me.name) + "&id=" + me.id);
     es.onmessage = (ev) => {
       let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === "ops") {
+        if (!MODEL) return;
+        MODEL.receive(m.ops || []);
+        renderModel((m.ops || []).map((o) => o.card).filter(Boolean));
+        return;
+      }
       if (m.type === "init") {
-        if (m.v > docv) { applyRegions(m.regions || {}, null); docv = m.v; }
+        if (MODEL && (m.ops || []).length) { MODEL.receive(m.ops); renderModel(); }
+        else if (!OPS && m.v > docv) { applyRegions(m.regions || {}, null); docv = m.v; }
         setPresence(m.users || []);
         recount();
       } else if (m.type === "commit") {
@@ -689,8 +699,9 @@
       } else if (m.type === "presence") { setPresence(m.users || []); }
       else if (m.type === "eph") { stats.ephemeral++; onEphemeral(m); }
     };
-    window.addEventListener("online", () => offlinePill(false));
+    window.addEventListener("online", () => { offlinePill(false); flushHeld(); });
     window.addEventListener("offline", () => offlinePill(true));
+    setInterval(flushHeld, 3000);   // anything still queued keeps trying
   }
   let offEl = null;
   function offlinePill(on) {
@@ -700,8 +711,8 @@
       document.body.appendChild(offEl);
     } else if (!on && offEl) {
       offEl.remove(); offEl = null;
-      broadcast(Object.keys(REGIONS));
-      snack("Back online — resent your sheet");
+      if (OPS && MODEL) { const n = MODEL.pending().length; if (n) snack("Back online — sending " + items(n) + " of held work"); }
+      else { broadcast(Object.keys(REGIONS)); snack("Back online — resent your sheet"); }
     }
   }
 
@@ -1769,6 +1780,233 @@
   } catch (e) {}
   for (const m of $$("#chatlog .msg")) if (m.dataset.by === me.id) m.setAttribute("data-local-mine", "1");
   for (const c of $$(".card", sheet)) relabel(c);
+
+  /* ── ops mode (?sync=ops) ───────────────────────────────────────────────
+     The default path above ships whole-region snapshots — the transport the
+     evaluation's agents broke on demand. This mode routes every card mutation
+     through phase0/sheet-core instead: per-item operations, per-field clocks,
+     tombstones, offline queue. Same UI, same tests, different transport, so
+     the two can be compared under one gauntlet. Off unless asked for, so the
+     published artifact keeps the live-doc behaviour it was verified with. */
+  const OPS = TESTBED && Q.get("sync") === "ops";
+  let MODEL = null;
+
+  function shipOps(ops) {
+    if (!ops || !ops.length) return;
+    // ack only on a confirmed send: a failed post leaves the ops queued, which
+    // is what makes a check-off survive a dead aisle.
+    post("/ops", { room: ROOM, by: me.name, ops }).then((r) => { if (r && r.ok !== false) MODEL.ack(ops); });
+  }
+  function flushHeld() {
+    if (!OPS || !MODEL) return;
+    const held = MODEL.pending();
+    if (held.length) shipOps(held);
+  }
+  /** Keep the viewer's own place across a re-render. */
+  function withPreserved(fn) {
+    const focusKey = document.activeElement && document.activeElement.classList
+      && document.activeElement.classList.contains("card") ? document.activeElement.dataset.key : null;
+    const selKeys = selCards().map((c) => c.dataset.key);
+    const anchor = $$(".card", sheet).find((c) => c.getBoundingClientRect().bottom > 140);
+    const anchorKey = anchor && anchor.dataset.key, anchorTop = anchor && anchor.getBoundingClientRect().top;
+    fn();
+    for (const k of selKeys) { const c = $('[data-key="' + k + '"]', sheet); if (c) c.dataset.localSel = "1"; }
+    updateBulk();
+    if (focusKey) { const c = $('[data-key="' + focusKey + '"]', sheet); if (c) c.focus({ preventScroll: true }); }
+    if (anchorKey) {
+      const a = $('[data-key="' + anchorKey + '"]', sheet);
+      if (a) { const d = a.getBoundingClientRect().top - anchorTop; if (d) window.scrollBy(0, d); }
+    }
+  }
+  function renderModel(changedKeys) {
+    withPreserved(() => {
+      sheet.innerHTML = "";
+      for (const c of MODEL.visible()) {
+        const li = makeCard({
+          key: c.id, title: c.title, qty: c.qty, note: c.note, cat: c.cat,
+          by: c.by, state: c.state, flag: c.flag,
+          byName: PEOPLE[c.by] ? PEOPLE[c.by].name : c.by,
+        });
+        groupFor(c.cat).appendChild(li);
+      }
+      renderTrips();
+      recount();
+    });
+    for (const k of changedKeys || []) {
+      const el = $('[data-key="' + k + '"]', sheet);
+      if (el) { el.classList.add("remote-pulse"); setTimeout(() => el.classList.remove("remote-pulse"), 1300); }
+    }
+  }
+  function tripRow(card, act, priceCents) {
+    const row = document.createElement("li");
+    row.className = "tripitem"; row.dataset.key = "r-" + card.id; row.dataset.cat = card.cat;
+    row.innerHTML = '<span class="tit"></span><span class="tprice"></span><button class="bring" data-act="' + act + '">' + (act === "restore" ? "restore" : "bring back") + "</button>";
+    $(".tit", row).textContent = card.title;
+    if (priceCents) $(".tprice", row).textContent = money(priceCents);
+    return row;
+  }
+  function renderTrips() {
+    const host = $("#trips"), trash = $("#trash");
+    host.innerHTML = ""; trash.innerHTML = "";
+    const saved = MODEL.saved();
+    if (saved.length) {
+      const t = document.createElement("section");
+      t.className = "trip"; t.dataset.key = "t-loose-saved";
+      t.innerHTML = '<div class="triphead"><span class="tripdate">Saved for later</span><span class="tripmeta"></span><span class="triptotal"></span></div><span class="tripsplit"></span><ul class="tripitems"></ul>';
+      $(".tripmeta", t).textContent = items(saved.length);
+      for (const c of saved) $(".tripitems", t).appendChild(tripRow(c, "bring"));
+      host.appendChild(t);
+    }
+    for (const trip of MODEL.closedTrips()) {
+      const t = document.createElement("section");
+      t.className = "trip"; t.dataset.key = trip.id; t.dataset.trip = trip.id;
+      t.innerHTML = '<div class="triphead"><span class="tripdate"></span><span class="tripmeta"></span><span class="triptotal"></span></div><span class="tripsplit"></span><ul class="tripitems"></ul>';
+      $(".tripdate", t).textContent = trip.date || "Trip";
+      $(".tripmeta", t).textContent = items(trip.itemIds.length);
+      if (trip.totalCents) {
+        $(".triptotal", t).textContent = money(trip.totalCents);
+        const people = new Set(trip.itemIds.map((id) => MODEL.card(id) && MODEL.card(id).by).filter(Boolean));
+        if (people.size > 1 || $$("#presence .pdot").length > 1) $(".tripsplit", t).textContent = "split · " + money(Math.round(trip.totalCents / 2)) + " each";
+      }
+      for (const id of trip.itemIds) {
+        const c = MODEL.card(id);
+        if (c) $(".tripitems", t).appendChild(tripRow(c, "bring", (trip.prices || {})[id]));
+      }
+      host.appendChild(t);
+    }
+    for (const c of MODEL.deletedCards()) trash.appendChild(tripRow(c, "restore"));
+  }
+
+  async function initOps() {
+    const { Sheet } = await import("/sheet-core.mjs");
+    MODEL = new Sheet({ actor: me.id });
+    // Seed from the served markup. Both devices seed identically, so this is
+    // local-only setup: the outgoing log is cleared rather than shipped.
+    for (const c of $$(".card", sheet)) {
+      MODEL.add({
+        id: c.dataset.key, title: $(".t", c).textContent, qty: $(".qty", c).textContent,
+        note: $(".note", c).textContent, cat: c.dataset.cat, by: c.dataset.by, flag: c.dataset.flag || "",
+      });
+      if (c.dataset.state === "cart") MODEL.check(c.dataset.key);
+    }
+    MODEL.ack(MODEL.pending());
+    window.__model = MODEL;
+
+    /* every card mutation now goes through the model */
+    addCard = (title, opts) => {
+      const o = Object.assign({ cat: guessCat(title), by: me.id }, parseAdd(title), opts || {});
+      if (!o.title) return null;
+      const dupe = MODEL.visible().find((c) => c.state === "open" && c.title.trim().toLowerCase() === o.title.trim().toLowerCase());
+      if (dupe) {
+        const total = (parseInt(dupe.qty, 10) || 1) + (parseInt(o.qty, 10) || 1);
+        shipOps(MODEL.set(dupe.id, { qty: String(total) }));
+        renderModel([dupe.id]);
+        snack("“" + o.title + "” is already on the sheet — now ×" + total);
+        return $('[data-key="' + dupe.id + '"]', sheet);
+      }
+      const ops = MODEL.add(o);
+      shipOps(ops); renderModel();
+      const el = $('[data-key="' + ops[0].card + '"]', sheet);
+      if (el) el.classList.add("pop");
+      return el;
+    };
+    toggleCart = (card) => {
+      const id = card.dataset.key, cur = MODEL.card(id);
+      const to = cur && cur.state === "cart" ? "open" : "cart";
+      shipOps(to === "cart" ? MODEL.check(id) : MODEL.uncheck(id));
+      renderModel();
+      return to;
+    };
+    deleteCard = (card, opts) => {
+      const id = card.dataset.key, title = MODEL.card(id).title;
+      shipOps(MODEL.delete(id)); renderModel();
+      const undo = () => { shipOps(MODEL.restore(id)); renderModel([id]); };
+      if (opts && opts.silent) return { undo };
+      snack("Deleted " + title + " — it's in Trips › Recently deleted", undo);
+    };
+    archiveCard = (card, opts) => {
+      const id = card.dataset.key, title = MODEL.card(id).title;
+      shipOps(MODEL.saveForLater(id)); renderModel();
+      const undo = () => { shipOps(MODEL.unsave(id)); renderModel([id]); };
+      if (opts && opts.silent) return { undo };
+      snack("Saved " + title + " for later — it's in Trips", undo);
+    };
+    nudgeCard = (c) => {
+      const id = c.dataset.key, on = MODEL.card(id).flag !== "nudge";
+      shipOps(MODEL.nudge(id, on)); renderModel();
+      snack(on ? "Nudged " + MODEL.card(id).title + " — it pulses on everyone's sheet until it's checked" : "Nudge removed from " + MODEL.card(id).title);
+    };
+    finishTrip = (receiptText) => {
+      const carted = MODEL.checked();
+      if (!carted.length) return;
+      const prices = {}; let total = 0, matched = 0;
+      if (receiptText) {
+        for (const line of receiptText.split(/[,\n]+/)) {
+          const m = line.trim().match(/^(.*?)[\s·]+\$?(\d+(?:\.\d{1,2})?)$/);
+          if (!m) continue;
+          const name = m[1].toLowerCase(), cents = Math.round(parseFloat(m[2]) * 100);
+          const hit = carted.find((c) => {
+            const t = c.title.toLowerCase();
+            return !prices[c.id] && (t.includes(name) || name.includes(t) || t.split(/\s+/).some((w) => w.length > 3 && name.includes(w)));
+          });
+          if (hit) { prices[hit.id] = cents; total += cents; matched++; }
+        }
+      }
+      const date = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+      const ops = MODEL.finishTrip({ ids: carted.map((c) => c.id), date, prices, totalCents: total });
+      shipOps(ops); renderModel();
+      $("#finishwrap").open = false;
+      const ts = $("#tripspanel > summary");
+      if (ts) { ts.classList.add("trip-pulse"); setTimeout(() => ts.classList.remove("trip-pulse"), 1100); }
+      const tripId = ops[0].trip.id;
+      snack("Trip closed · " + items(carted.length) + (total ? " · " + money(total) : "") + (receiptText && matched < carted.length ? " · " + matched + " matched" : "") + " — it's in Trips",
+        () => { shipOps(MODEL.reopenTrip(tripId)); renderModel(); });
+    };
+
+    /* trip/trash buttons and the editor save route through the model too */
+    document.addEventListener("click", (e) => {
+      const act = e.target.closest("[data-act]");
+      if (!act || !MODEL) return;
+      const kind = act.dataset.act;
+      if (kind !== "bring" && kind !== "restore") return;
+      e.stopImmediatePropagation();
+      const row = act.closest(".tripitem");
+      const id = row.dataset.key.replace(/^r-/, "");
+      const trip = row.closest(".trip");
+      const tripId = trip && trip.dataset.trip;
+      const title = $(".tit", row).textContent;
+      shipOps(kind === "restore" ? MODEL.restore(id) : MODEL.bringBack(id, { fromTrip: tripId || null }));
+      renderModel();
+      snack("“" + title + "” is back on the sheet");
+    }, true);
+
+    const openMenuBase = openMenu;
+    openMenu = (card, trigger) => {
+      openMenuBase(card, trigger);
+      const id = card.dataset.key;
+      const save = $("#ed-save");
+      if (!save) return;
+      save.onclick = () => {
+        if (!MODEL.card(id) || MODEL.card(id).deleted) { closeMenu(); snack("That card was deleted on the other side — nothing saved"); return; }
+        const nt = $("#ed-t").value.trim() || MODEL.card(id).title;
+        const nq = $("#ed-q").value.trim();
+        const parts = nq.split("·").map((x) => x.trim());
+        const numeric = /^\d+$/.test(parts[0] || "");
+        shipOps(MODEL.set(id, {
+          title: nt,
+          qty: numeric ? parts[0] : "",
+          note: numeric ? parts.slice(1).join(" · ") : nq,
+          cat: $('#ed-cat [aria-pressed="true"]').dataset.cat,
+        }));
+        renderModel(); closeMenu();
+      };
+    };
+
+    renderModel();
+    console.log("[sheet] ops mode: card mutations run on phase0/sheet-core");
+  }
+  if (OPS) initOps();
+
   try { document.documentElement.lang = "en"; } catch (e) {}
   const dockEl = $(".dock");
   const setDock = () => document.documentElement.style.setProperty("--dock-h", dockEl.offsetHeight + "px");

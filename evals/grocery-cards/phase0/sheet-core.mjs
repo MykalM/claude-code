@@ -102,6 +102,15 @@ export class Sheet {
     });
   }
 
+  /** Undo a closed trip: clear archivedTo on its items and mark the record
+   *  reopened. Expressed as ordinary field writes, so it replicates and merges
+   *  like everything else. */
+  reopenTrip(tripId) {
+    const t = this.trips.get(tripId);
+    if (!t) return [];
+    return this.#emit({ kind: "reopen", trip: tripId, itemIds: t.itemIds.slice() });
+  }
+
   /** Bring an item back. From "saved" the same card returns; from a closed trip
    *  a NEW card is created so trip history stays immutable (a past trip must
    *  keep adding up after you reshop from it). */
@@ -154,6 +163,7 @@ export class Sheet {
   deletedCards() { return [...this.cards.values()].filter((c) => c.deleted); }
   card(id) { return this.cards.get(id); }
   trip(id) { return this.trips.get(id); }
+  closedTrips() { return [...this.trips.values()].filter((t) => !t.reopened).sort((a, b) => b.t - a.t); }
   tripItems(tripId) {
     const t = this.trips.get(tripId);
     return t ? t.itemIds.map((id) => this.cards.get(id)).filter(Boolean) : [];
@@ -208,6 +218,12 @@ export class Sheet {
       const t = op.trip;
       if (!this.trips.has(t.id)) this.trips.set(t.id, { ...t, closedBy: op.by, t: op.t });
       for (const id of t.itemIds) this.#write(id, { archivedTo: t.id }, op);
+      return;
+    }
+    if (op.kind === "reopen") {
+      const t = this.trips.get(op.trip);
+      if (t) t.reopened = true;
+      for (const id of op.itemIds || []) this.#write(id, { archivedTo: null }, op);
       return;
     }
     if (op.kind === "add" || op.kind === "set") {

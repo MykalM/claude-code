@@ -34,6 +34,34 @@ node --test evals/grocery-cards/phase0/sheet-core.test.mjs     # 17/17
   incoming commit can never revert it, and reconnect replays it. Idempotent, so
   duplicate delivery is free.
 
+## Proven through the real UI, not just unit tests
+
+`gauntlet.mjs` runs the couple agent's own concurrency scenarios against the
+reference UI twice — once on the snapshot transport the evaluation broke, once
+with the same interface driving `sheet-core` (`?sync=ops`). Two phone-sized
+browsers, a 120 ms simulated RTT on the sync path, one real offline window:
+
+```
+node evals/grocery-cards/phase0/gauntlet.mjs      # server must be running
+```
+
+| Scenario | snapshot sync | sheet-core ops |
+|---|---|---|
+| concurrent adds | **fail** | pass |
+| 5+5 add burst | **fail** | pass |
+| racing check-offs | **fail** | pass |
+| dual edit, same card | pass | pass |
+| delete under an open editor | pass | pass |
+| finish trip vs partner's tap | pass | pass |
+| offline work survives reconnect | **fail** | pass |
+| | **3 / 7** | **7 / 7** |
+
+Same UI, same gestures, same timings — only the transport differs. The three
+failures that remain on the left are the couple agent's original findings
+reproducing on demand: each partner's own items vanishing when both type at
+once, five of five adds lost in a burst, and a dead-aisle check-off silently
+reverted by the partner's next commit.
+
 ## Integrating
 
 ```js

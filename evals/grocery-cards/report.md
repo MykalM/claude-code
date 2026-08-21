@@ -166,6 +166,14 @@ app with an existing sync channel.
 > convergence fuzz). It also measures the payload case: **102 bytes per tap vs a
 > 56.3 KB snapshot — 565×**. Portable and dependency-free, so it drops under
 > Trevio's store once the model question below is answered.
+>
+> It is also proven **through the reference UI**, not only in unit tests:
+> `phase0/gauntlet.mjs` runs the couple agent's concurrency scenarios twice —
+> once on the snapshot transport, once with the same interface driving
+> `sheet-core` — under a 120 ms simulated phone RTT and a real offline window.
+> **Snapshot 3/7 · sheet-core 7/7.** Same UI, same gestures, only the transport
+> differs; the three remaining left-hand failures are the agents' original
+> findings reproducing on demand.
 
 1. **Soft delete with tombstones + undo (M).** `deletedAt`/`deletedBy` on the card;
    views filter tombstones; purge after 30 days ("Recently deleted" drawer until then).
