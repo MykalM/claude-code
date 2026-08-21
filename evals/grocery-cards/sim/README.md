@@ -27,6 +27,7 @@ friend lives in `localStorage`, and `file://` origins can't write it.
 |---|---|
 | `?me=Sam` | Who you are (otherwise: whatever this phone last saved) |
 | `?friend=Alex` | Who's on the other end (default: `Claude`) |
+| `?join=1` | The link *is* the connection — opens straight on the invitation |
 | `?fresh=1` | Forget the connection, so the friend request comes back |
 | `?speed=0.08` | Run the trip at 12×, for the driver |
 

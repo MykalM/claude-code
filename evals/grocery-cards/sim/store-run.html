@@ -283,7 +283,7 @@
     <p>Your shared sheets are live on both phones.</p>
   </section>
 
-  <p class="banner" id="banner" hidden><span aria-hidden="true">&check;</span> Connected with <span class="them-name"></span></p>
+  <p class="banner" id="banner" hidden><span aria-hidden="true">&check;</span><span>Connected with <span class="them-name"></span></span></p>
 
   <!-- 1 · the invitation -->
   <section class="invite" id="invite" hidden>
@@ -502,6 +502,9 @@
     state.stage = "unconnected";
   });
 
+  // An invitation sent straight to a phone: the link itself carries the
+  // connection, so the run opens on the invitation instead of a handshake.
+  if (Q.has("join")) { connected = true; keep(KEY_LINK, "1"); }
   // Coming back to a phone that already knows them: no second handshake.
   if (connected) { $("#connect").hidden = true; $("#banner").hidden = false; $("#invite").hidden = false; state.stage = "invite"; }
 
