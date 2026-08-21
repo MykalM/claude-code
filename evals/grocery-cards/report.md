@@ -158,6 +158,15 @@ app with an existing sync channel.
 
 ### Phase 0 — Trust: complete the card lifecycle *(takes lifecycle 2 → 5; do first)*
 
+> **The data layer for this phase is built and tested:**
+> [`phase0/sheet-core.mjs`](./phase0) — per-item operations, tombstones, an
+> offline queue, and deterministic per-field merge, with a 17-test suite in
+> which every test is a failure an agent actually reproduced (concurrent adds,
+> racing check-offs, delete-under-edit, offline replay, the finish-trip race,
+> convergence fuzz). It also measures the payload case: **102 bytes per tap vs a
+> 56.3 KB snapshot — 565×**. Portable and dependency-free, so it drops under
+> Trevio's store once the model question below is answered.
+
 1. **Soft delete with tombstones + undo (M).** `deletedAt`/`deletedBy` on the card;
    views filter tombstones; purge after 30 days ("Recently deleted" drawer until then).
    Sync-safe by construction — a tombstone is just a field update racing like any
