@@ -14,6 +14,7 @@ make this a 7 and find one wow feature."*
 | [`evidence.md`](./evidence.md) | Every fact known about the current feature, with sources, and the access statement |
 | [`personas/personas.md`](./personas/personas.md) | The eight agents — five user personas + three UI experts — and what each hunts |
 | [`personas/findings.json`](./personas/findings.json) | Raw structured findings from all eight agents |
+| [`sim/store-run.html`](./sim) | **The feature, lived through** — friend request → invitation → a list that subtracts as they shop → chat that changes what comes home → receipt. 72-assertion e2e driver beside it |
 | [`prototype/grocery-cards.html`](./prototype/grocery-cards.html) | **Reference implementation** — a working "what a 7 feels like" collaborative sheet (also published as a live artifact) |
 | [`prototype/sync-server.mjs`](./prototype/sync-server.mjs) | Two-client sync harness the persona agents drove it with |
 | [`phase0/`](./phase0) | **`sheet-core`** (per-item ops, tombstones, offline queue, deterministic merge) and **`ink-gestures`** (the wow's DOM-free classifier + card anchoring) — 31 tests, plus the dual-transport gauntlet and the ink-drift repro |
