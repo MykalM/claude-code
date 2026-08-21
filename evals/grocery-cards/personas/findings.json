@@ -1,0 +1,265 @@
+{
+  "meta": {
+    "date": "2026-08-20",
+    "target": "Trevio grocery cards — current app judged from evidence dossier only (repo unreachable from cloud); prototype findings observed live against the Sheet Seven reference implementation via Playwright (Chromium, 390x844, touch), two simultaneous clients where the persona called for it",
+    "severity": "P0 trust-breaking/blocker · P1 major friction · P2 minor · P3 polish",
+    "agents": ["Maya + Jordan (couple)", "Sam (solo shopper)", "Priya (new user)", "Marcus (power user)", "Elena (accessibility)", "Iris (UI craft)", "Theo (type & hierarchy)", "Noor (motion & feel)"]
+  },
+  "personas": [
+    {
+      "persona": "Maya + Jordan",
+      "actuallyRan": "Drove the reference prototype live with two Playwright phone contexts (Maya side A / Jordan side B) through a scripted couple session — presence/ghost checks, 8+6 latency samples, five concurrency probes under 120ms simulated phone latency, a raw-localhost 10+10 add burst, chat/pen/finish-trip flows, 5 screenshots — and judged the shipped Trevio app from the evidence dossier only.",
+      "headline": "Latency at human pace ~15ms and the together-signals all work; every concurrency probe against the testbed's region-snapshot LWW sync lost data — simultaneous adds clobber (10 of 20 adds lost in a burst at 15ms localhost latency), racing check-offs leave the phones disagreeing, dual-edit duplicates a card, simultaneous chat sends each vanish from the sender's own log.",
+      "currentApp": [
+        {"sev": "P0", "area": "card lifecycle", "title": "No delete or archive makes the shared sheet untrustable for a couple", "verify": false},
+        {"sev": "P1", "area": "real-time layer", "title": "Subpar drawing/typing/chat degrades the core couple loop, and its conflict behavior is unverified", "verify": true},
+        {"sev": "P1", "area": "list model", "title": "Lists bound to place kinds fragments the couple's single mental list", "verify": true},
+        {"sev": "P1", "area": "history/rhythm", "title": "No archive starves receipts, split, and the rhythm engine of per-item history", "verify": true},
+        {"sev": "P2", "area": "presence", "title": "Live howFar sessions cover shopping-time location but nothing evidences couch-time sheet presence", "verify": true},
+        {"sev": "P2", "area": "chat + photos", "title": "The aisle question loop (photo → quick answer tied to an item) has to survive a subpar chat", "verify": true},
+        {"sev": "P2", "area": "trust/safety", "title": "When delete/archive ship, couple-grade trust needs partner-visible undo and attribution from day one", "verify": true}
+      ],
+      "prototype": [
+        {"sev": "P0", "area": "sync/conflicts", "title": "Concurrent adds are lost and phones diverge: whole-region innerHTML snapshots with last-write-wins"},
+        {"sev": "P0", "area": "sync/burst", "title": "10+10 tight-loop add burst: full divergence, then convergence by discarding one partner's entire burst — at raw localhost speed", "screenshot": "mayajordan-5-burst.png"},
+        {"sev": "P0", "area": "sync/check-offs", "title": "Racing check-offs leave the two phones disagreeing about what's in the cart"},
+        {"sev": "P0", "area": "editor/integrity", "title": "Both partners editing the same card + a category change duplicates the card on both phones"},
+        {"sev": "P1", "area": "editor/conflicts", "title": "Second save on a dually-edited card is silently discarded; the open editor never refreshes and the loser is never told"},
+        {"sev": "P1", "area": "delete vs edit", "title": "Deleting a card the partner is editing: their editor floats over a gone card with zero notice, and their save vanishes", "screenshot": "mayajordan-2-zombie-editor.png"},
+        {"sev": "P1", "area": "finish trip", "title": "Finish-trip races the partner's last check-off: swept items resurrect onto the sheet while also living in the archived trip", "screenshot": "mayajordan-4-finish-on-jordan.png"},
+        {"sev": "P1", "area": "chat", "title": "Simultaneous chat sends: each partner's OWN message disappears from their own log, and the logs diverge", "screenshot": "mayajordan-3-chat.png"},
+        {"sev": "P2", "area": "awareness", "title": "Remote changes have no attention cue: the remote-pulse is dead code and nobody records who checked/archived"},
+        {"sev": "P2", "area": "ghost typing", "title": "The live ghost card renders off-viewport at the sheet bottom, so the partner usually never sees the best moment", "screenshot": "mayajordan-1-ghost.png"},
+        {"sev": "P2", "area": "transport honesty", "title": "Commits are fire-and-forget: a failed POST is swallowed and the local UI stays confidently wrong"}
+      ],
+      "patternsValidated": ["Ghost typing feels like planning together (15–19ms keystroke stream with attribution)", "Sync at human pace is a non-issue (median ~15ms apply)", "Presence chips instant on join", "Who-added-what always legible (person-colored edge + byline)", "Chat-while-planning works as an overlay (badge, typing, reactions, card refs)", "Shared ink is fun rather than gimmicky; strike-through checks on both phones", "Finish-trip with receipt + split is a genuine couple moment", "Quantity parsing and aisle guessing keep couch-speed entry frictionless"],
+      "wowVote": {"pick": "Ghost typing — the partner's card materializing letter-by-letter with their name on it"}
+    },
+    {
+      "persona": "Sam",
+      "actuallyRan": "Drove the prototype live (390x844, touch) in isolated rooms: store mode, timed 7-item one-handed check-off, partner adds mid-shop plus chat, mis-tap and mis-swipe recovery, four controlled setOffline scenarios with server version accounting, a concurrent-tap race, and the receipt finish flow; the current app judged from the dossier only.",
+      "headline": "One tap = one item at ~209ms/item with zero mis-taps and the register flow is the answer to the broken trip boundary — but every change made offline is silently destroyed on reconnect, and a remote add shifts the list 107px under your thumb with no anchoring.",
+      "currentApp": [
+        {"sev": "P0", "area": "list lifecycle", "title": "No delete or archive means the in-store sheet only ever accumulates", "verify": false},
+        {"sev": "P1", "area": "trip close-out", "title": "'The trip closes itself' (receipts memo) contradicts an unclearable list", "verify": true},
+        {"sev": "P1", "area": "network resilience", "title": "The declared core loop (partner adds while you shop) lives in the worst RF environment and offline behavior is unknown", "verify": true},
+        {"sev": "P1", "area": "real-time layer", "title": "Subpar drawing/live-typing/chat is gesture noise for a one-handed shopper", "verify": true},
+        {"sev": "P1", "area": "shopping session", "title": "Foreground-only location stales the live session the moment the phone is pocketed", "verify": true},
+        {"sev": "P2", "area": "nudges", "title": "Item-count nudges computed over an unclearable list go wrong within weeks", "verify": true},
+        {"sev": "P2", "area": "surface metaphor", "title": "A board-like 'sheet of cards' risks punishing one-handed aisle use", "verify": true}
+      ],
+      "prototype": [
+        {"sev": "P0", "area": "offline sync", "title": "Every change made offline is silently destroyed when the partner's next commit arrives", "screenshot": "sam-4-rollback.png"},
+        {"sev": "P0", "area": "online sync", "title": "Simultaneous check-offs on different items permanently criss-cross the two phones"},
+        {"sev": "P1", "area": "offline sync", "title": "Offline changes never transmit on their own — they ride along only if you happen to edit again"},
+        {"sev": "P1", "area": "network UI", "title": "Zero connectivity feedback: the page knows it is offline and says nothing", "screenshot": "sam-3-offline-silent.png"},
+        {"sev": "P1", "area": "swipe affordance", "title": "At the archive threshold the only button revealed is 'Delete' — and an energetic flick actually deletes", "screenshot": "sam-2-midswipe.png"},
+        {"sev": "P1", "area": "partner adds mid-shop", "title": "A remote add shifts the list 107px under your thumb with no anchoring and no notice"},
+        {"sev": "P1", "area": "store mode", "title": "Store mode makes the partner's guidance invisible: chat is display:none, badge included"},
+        {"sev": "P1", "area": "gesture integrity", "title": "A remote commit landing mid-gesture corrupts the gesture: duplicated archive or silently eaten swipe"},
+        {"sev": "P2", "area": "reachability", "title": "Store toggle and progress live at the top of an 844px screen, under 44px, and scroll away", "screenshot": "sam-1-store-mode.png"},
+        {"sev": "P2", "area": "store mode", "title": "Checked items neither sink nor collapse, and 'aisle order' is a fixed category list"},
+        {"sev": "P3", "area": "swipe affordance", "title": "Right-swipe-to-check reveals nothing"},
+        {"sev": "P3", "area": "finish trip", "title": "Closing a trip auto-opens the Trips panel over the lower sheet", "screenshot": "sam-5-receipt.png"}
+      ],
+      "patternsValidated": ["Whole-card 362x64 targets: 7 items checked one-handed, zero mis-taps", "Scroll that starts on a card never mis-checks it", "Undo snack in the thumb zone; 441ms restore with cart state intact", "Finish-trip register flow: receipt prices, total, split, unchecked items roll over", "Store mode core instincts right (big cards, chrome hidden, dock reachable)", "Ghost card mechanism works (~450ms) — placement is the flaw"],
+      "wowVote": {"pick": "The receipt finish flow"}
+    },
+    {
+      "persona": "Priya",
+      "actuallyRan": "Drove the prototype end-to-end as a solo cold-start user: landing read, card taps, coach-line-literal swipes, delete discovery, quick-adds, chat + ask-about-it, Trips/Recently deleted/bring-back, all four pen gestures, finish-trip with receipt, bulk-emptying the sheet, and a mid-session reload; the current app judged from the dossier only.",
+      "headline": "First-30-seconds comprehension is genuinely solved and delete is discoverable in 2–3 interactions with no docs — but the coach line, followed literally, can DELETE a card, and several state messages lie on toggle-off.",
+      "currentApp": [
+        {"sev": "P1", "area": "card lifecycle", "title": "Append-only sheet makes the worst possible first impression on an invitee", "verify": false},
+        {"sev": "P1", "area": "realtime layer", "title": "The below-bar drawing/typing/chat IS the new user's first session", "verify": false},
+        {"sev": "P1", "area": "onboarding", "title": "Founder already sensed grocery-onboarding friction (added a skip)", "verify": true},
+        {"sev": "P2", "area": "nudges/trust", "title": "Count-based nudges are computed over a list that can't be cleaned", "verify": true},
+        {"sev": "P2", "area": "trip closure", "title": "No end-of-trip moment on the sheet despite 'the trip closes itself' vocabulary", "verify": true},
+        {"sev": "P2", "area": "discoverability", "title": "Whether the app teaches its drawing/typing powers to a fresh invitee is unestablished", "verify": true},
+        {"sev": "P3", "area": "solo start", "title": "Founder names 'individuals' but every documented loop is couple-shaped", "verify": true}
+      ],
+      "prototype": [
+        {"sev": "P1", "area": "coach line", "title": "Following the coach line literally can DELETE a card (strike instruction omits the Pen; R→L line = swipe delete)"},
+        {"sev": "P2", "area": "swipe legibility", "title": "At -100px the fully revealed button is Delete, but release performs Archive"},
+        {"sev": "P2", "area": "pen mode", "title": "With Pen on, tapping a card silently does nothing (mode trap)"},
+        {"sev": "P2", "area": "message honesty", "title": "Gesture snacks lie when they toggle OFF: 'struck off' un-checks, 'Nudged' un-nudges"},
+        {"sev": "P2", "area": "label clarity", "title": "'Nudge' is never explained — including a pre-nudged card pulsing at first sight", "screenshot": "priya-3.png"},
+        {"sev": "P2", "area": "onboarding", "title": "Coach line teaches 2 of ~7 hidden powers and shows exactly once, ever", "screenshot": "priya-1.png"},
+        {"sev": "P2", "area": "trips/recovery", "title": "'Trips' doesn't read as the archive, and delete snacks don't say where things went"},
+        {"sev": "P2", "area": "trips data", "title": "'Bring back' duplicates live cards and rewrites past-trip records"},
+        {"sev": "P2", "area": "chat", "title": "'Ask about it in chat' posts a half-message before you've typed anything"},
+        {"sev": "P2", "area": "finish trip", "title": "Receipt step auto-fills invented prices and puts the confirm button above the lines", "screenshot": "priya-4.png"},
+        {"sev": "P3", "area": "bulk actions", "title": "Bulk delete says 'Deleted 1 items' and offers no Undo (single delete does)"},
+        {"sev": "P3", "area": "gestures", "title": "Left-swipes that start on the card's right edge are swallowed by the ⋯ button"},
+        {"sev": "P3", "area": "solo mode", "title": "Trip split shows 'split · $11.13 each' when I'm the only person in the room"},
+        {"sev": "P3", "area": "pen", "title": "Pen can't draw on an emptied sheet (ink layer sized to 0)"},
+        {"sev": "P3", "area": "identity", "title": "An invitee shares a color lane with an existing person (color = side, not person)", "screenshot": "priya-3.png"},
+        {"sev": "P3", "area": "panels", "title": "Snackbars overlap open panel content", "screenshot": "priya-4.png"},
+        {"sev": "P3", "area": "header copy", "title": "'· this week' promises a cadence nothing implements", "screenshot": "priya-1.png"}
+      ],
+      "patternsValidated": ["First-30-seconds comprehension solved (header + grouped cards + progress chip)", "Tap-to-check instantly legible and reversible", "Time-to-first-item excellent (2 interactions; qty parsing; auto-category)", "⋯ menu is a complete no-gesture fallback; delete found in 2–3 interactions", "Strike-to-check teaches itself; scribble-delete asks first", "Empty state helpful; room persistence across reload solid", "Card references in chat scroll+pulse the card — one surface"],
+      "wowVote": {"pick": "Pen strike-to-check with the instant explaining snack"}
+    },
+    {
+      "persona": "Marcus",
+      "actuallyRan": "Drove the prototype at 128 seeded cards with two clients — latency and payload measurement in-page, 15- and 45-card bulk deletes, duplicate floods, the 40-cap purge, restore metadata checks, swipe-threshold tests, and synchronized races; the current app judged from the dossier only.",
+      "headline": "The lifecycle the founder is missing is genuinely closed and performance holds at 128 cards (28ms tap-to-paint) — but region-snapshot sync costs 129KB per tap (13.5MB/session), bulk operations have no undo, the trash cap silently destroys overflow while the snack claims recoverability, and restores lose qty/note/author.",
+      "currentApp": [
+        {"sev": "P0", "area": "lifecycle", "title": "Append-only sheet: six weeks of adds with no way to ever shrink the list", "verify": false},
+        {"sev": "P0", "area": "data-integrity", "title": "The only removal is lying to the checkbox, which corrupts purchase truth downstream", "verify": true},
+        {"sev": "P1", "area": "nudges", "title": "Count-based nudges drift into lies on an append-only list", "verify": true},
+        {"sev": "P1", "area": "recurring-items", "title": "Weekly staples force a bad choice: permanent duplicates or destroyed history", "verify": true},
+        {"sev": "P1", "area": "couples-trust", "title": "Stale items with partner attribution breed blame and fall-back-to-text", "verify": true},
+        {"sev": "P1", "area": "in-store", "title": "Live co-shopping degrades as the shopper wades through everything ever added", "verify": true},
+        {"sev": "P2", "area": "trips", "title": "'The trip closes itself' contradicts no-archive — where do bought cards go?", "verify": true},
+        {"sev": "P2", "area": "architecture", "title": "Unknown whether delete/archive is missing in the data model, mutations, or just UI — gates the fix cost", "verify": true}
+      ],
+      "prototype": [
+        {"sev": "P0", "area": "sync", "title": "Concurrent taps diverge the two clients permanently (LWW whole-region snapshots)"},
+        {"sev": "P0", "area": "sync", "title": "Bulk-deleted cards resurrect on one client while Recently deleted still lists them as deleted", "screenshot": "marcus-5.png"},
+        {"sev": "P1", "area": "bulk-ops", "title": "Bulk delete and bulk archive have NO undo — while the single-op path does", "screenshot": "marcus-3.png"},
+        {"sev": "P1", "area": "trash-retention", "title": "Recently deleted caps at 40 and silently destroys the overflow — while the snack claims recoverability", "screenshot": "marcus-4.png"},
+        {"sev": "P1", "area": "restore", "title": "Restore and bring-back lose qty/note/flags and reattribute the card to whoever restores it"},
+        {"sev": "P1", "area": "search", "title": "No search, no filter, no jump-nav — a hunt at 132 cards costs ~9 screens or 75 arrow presses", "screenshot": "marcus-1.png"},
+        {"sev": "P1", "area": "selection", "title": "Any partner action wipes an in-progress multi-select and leaves a zombie bulk bar; keyboard focus destroyed too"},
+        {"sev": "P1", "area": "perf-payload", "title": "Whole-region snapshots cost ~129KB per tap at 128 cards; one hygiene session shipped 13.5MB — not viable; per-op protocol needed"},
+        {"sev": "P2", "area": "duplicates", "title": "Zero duplicate handling anywhere: typed, chip, and bring-back all dupe silently", "screenshot": "marcus-2.png"},
+        {"sev": "P2", "area": "trips-history", "title": "Bring-back consumes the history row, so past trips visibly lose items while totals stay fixed"},
+        {"sev": "P2", "area": "gestures", "title": "Archive vs delete is a 10px invisible swipe threshold"},
+        {"sev": "P2", "area": "archive-bucket", "title": "'Set aside' is a second landfill: undated flat list, unbounded, unsearchable, no bulk bring-back"},
+        {"sev": "P2", "area": "awareness", "title": "Partner changes are invisible at scale — the per-card remote pulse is dead code in the sync path"},
+        {"sev": "P3", "area": "navigation", "title": "Adding an item teleports the viewport to its category"}
+      ],
+      "patternsValidated": ["Full lifecycle exists and syncs: create → edit → check → archive → delete → restore → bring-back", "Single-op undo everywhere restores in place with metadata; finish-trip even has aggregate undo", "Long-press multi-select + bulk bar fast and legible", "Trips as dated browsable archive with bring-back; receipt path attaches totals and split", "Performance at 128 cards holds (tap 28ms, add 20ms, propagation 51–66ms)", "Auto-categorization + group counts keep 128 cards scannable"],
+      "wowVote": {"pick": "Undo-everywhere destructive lifecycle: swipe archive/delete → snack Undo → Recently deleted → Trips bring-back"}
+    },
+    {
+      "persona": "Elena",
+      "actuallyRan": "Pulled the Chromium AX tree via CDP, ran the full keyboard-only lifecycle, probed dialog focus, live-region and focus-retention behavior with a partner client, computed rendered contrast pairs in both themes, measured touch targets, checked reduced motion, and interrupted sync via route-aborts and an offline window; the current app judged from the dossier only.",
+      "headline": "The foundations are real — card AX names narrate and update, the whole lifecycle is keyboard-drivable, reduced motion honored — but sync failure is entirely silent (your own offline check-offs get visually reverted), every remote commit destroys focus, dialogs have no focus management, undo is pointer-only under a 6s timer, and the faint-ink text tier fails contrast systemically.",
+      "currentApp": [
+        {"sev": "P0", "area": "input modality equity", "title": "Real-time drawing is an input channel with no stated accessible or non-pen equivalent", "verify": true},
+        {"sev": "P0", "area": "lifecycle / error recovery", "title": "No delete or archive means every mistake is permanent and the list only grows (a linear-traversal tax on AT users)", "verify": false},
+        {"sev": "P1", "area": "AT announcements", "title": "No evidence any remote change (partner check-off, add, stroke, typing) is announced to assistive tech", "verify": true},
+        {"sev": "P1", "area": "layout resilience", "title": "Chat, typing, and drawing layered over the card sheet in an app already fighting 'Spacing and layout issues'", "verify": true},
+        {"sev": "P1", "area": "sync resilience", "title": "Unknown transport, offline, and conflict behavior for a loop that runs inside connectivity dead zones", "verify": true},
+        {"sev": "P2", "area": "location honesty", "title": "Foreground-only location makes howFar distances silently stale without a last-updated marker", "verify": true},
+        {"sev": "P2", "area": "typing semantics", "title": "If 'typing' means live keystroke mirroring, it needs throttled polite semantics or it will drown screen readers", "verify": true},
+        {"sev": "P3", "area": "invite path", "title": "The web join page is the household's front door; token failure paths need graceful recovery", "verify": true}
+      ],
+      "prototype": [
+        {"sev": "P0", "area": "sync resilience", "title": "Sync failure is completely silent and later reverts the user's own edits before their eyes"},
+        {"sev": "P1", "area": "focus management", "title": "Every incoming partner commit destroys keyboard/screen-reader focus"},
+        {"sev": "P1", "area": "dialog focus", "title": "Card menu dialog: focus never moves in, Esc does not close it, Tab walks out", "screenshot": "elena-2.png"},
+        {"sev": "P1", "area": "gesture-only affordance", "title": "Chat reactions are long-press-only with no keyboard or visible path, and reaction pills look tappable but are inert"},
+        {"sev": "P1", "area": "undo operability", "title": "Undo is effectively pointer-only: 20 Tab stops to a 36x20px button inside a 6-second window", "screenshot": "elena-1.png"},
+        {"sev": "P1", "area": "contrast", "title": "Systemic contrast failures: faint-ink text ~2.6:1 in light, accent-fill labels down to 1.68:1 in dark", "screenshot": "elena-5.png"},
+        {"sev": "P1", "area": "aria-live behavior", "title": "Every incoming chat message re-renders the entire aria-live log"},
+        {"sev": "P2", "area": "AT announcements", "title": "Partner card changes announce only an aggregate count, never the item"},
+        {"sev": "P2", "area": "gesture-only affordance", "title": "Nudge is pen-circle-only and multi-select is long-press-only", "screenshot": "elena-3.png"},
+        {"sev": "P2", "area": "store mode", "title": "Store mode silently disconnects you from your partner and hides the only visible archive/delete affordance", "screenshot": "elena-4.png"},
+        {"sev": "P2", "area": "touch targets", "title": "Chip-shaped controls miss 44px: cardref 68x23, bring-back 81x29, suggestion chips 36px, catpick 37px, summaries 42px"},
+        {"sev": "P2", "area": "screen-reader structure", "title": "The more-button is a button nested inside a role=button card (invalid nested interactive)"},
+        {"sev": "P3", "area": "polish", "title": "Missing html lang, H1→H3 heading jump, seeded cardref lacks role/tabindex, smooth scroll ignores reduced-motion, shortcuts undiscoverable"}
+      ],
+      "patternsValidated": ["Card aria-labels narrate title/qty/note/author/nudge/cart state and update on toggle (CDP-verified)", "Whole lifecycle keyboard-drivable: / arrows Space e Backspace Esc", "aria-pressed on tools; focus-visible throughout", "Undo on every destructive path + Recently-deleted net", "Typing indicator and chat aria-live polite; progress role=status", "Reduced-motion kill-switch verified", "44px more/add buttons; native details/summary keyboard support", "Dark theme is a real designed palette — failures are token-level"],
+      "wowVote": {"pick": "Self-narrating cards on a fully keyboard-drivable sheet"}
+    },
+    {
+      "persona": "Theo (type & hierarchy)",
+      "actuallyRan": "Measured ~50 computed type tuples with WCAG contrast math across two rooms and a dark reduced-motion client; ran the long-title/long-note stress card, chat, trips, receipt flow, store mode, bulk bar and empty state. Note: the Google Fonts request genuinely failed in the testbed, so all screenshots show the true fallback-serif experience.",
+      "headline": "The three-face system holds hierarchy even in fallback and numbers are treated as data — but the faint metadata tier fails contrast at 2.6:1, sixteen ad-hoc font sizes need collapsing to a six-step scale, weight 620 faux-bolds in fallback, the nudge state has no static encoding, and the card sub-row does three jobs in one 12.5px line.",
+      "currentApp": [
+        {"sev": "P1", "area": "type system", "title": "No type-scale tokens is the likely root defect — check for a single typography module", "verify": true},
+        {"sev": "P1", "area": "dynamic type", "title": "iOS Dynamic Type on cards and tiles — verify nothing clips at accessibility sizes", "verify": true},
+        {"sev": "P1", "area": "chat typography", "title": "Chat type vs the iMessage bar: bubble size, timestamp contrast, label caps", "verify": true},
+        {"sev": "P2", "area": "platform fonts", "title": "Mixed platform faces — verify every text role pins family and weight", "verify": true},
+        {"sev": "P2", "area": "state hierarchy", "title": "Checked-card pileup: is 'done' typographically demoted?", "verify": true},
+        {"sev": "P2", "area": "numbers & data", "title": "Money digits: tabular figures and a single data face across receipts, split, budget tile", "verify": true},
+        {"sev": "P2", "area": "realtime type", "title": "Live typing must look provisional (ghosted + attributed), never like committed cards", "verify": true},
+        {"sev": "P3", "area": "labels", "title": "ALL-CAPS overuse on tile/door labels", "verify": true}
+      ],
+      "prototype": [
+        {"sev": "P1", "area": "type legibility", "title": "The entire faint metadata tier fails contrast in light mode (2.62–2.68:1 across 12 roles)", "screenshot": "theo-1.png"},
+        {"sev": "P1", "area": "state hierarchy", "title": "Nudged state has zero static or typographic encoding — invisible under reduced motion", "screenshot": "theo-4.png"},
+        {"sev": "P2", "area": "card hierarchy", "title": "The 12.5px sub-row does three jobs in one undifferentiated line and collapses under a real note", "screenshot": "theo-2.png"},
+        {"sev": "P2", "area": "chat typography", "title": "Chat reads second-class next to the sheet: 14.5px bubbles, self-labels on own messages, 2.6:1 timestamps", "screenshot": "theo-3.png"},
+        {"sev": "P2", "area": "chat typography", "title": "#chatinput at 15px triggers mobile Safari auto-zoom"},
+        {"sev": "P2", "area": "font loading & fallback", "title": "Weight 620 doesn't survive fallback (faux-bold); h1 wears body leading (1.45); stack order buries Iowan behind Georgia", "screenshot": "theo-1.png"},
+        {"sev": "P2", "area": "type system", "title": "16 distinct font sizes and six weights — an eyeballed collection, not a scale", "screenshot": "theo-1.png"},
+        {"sev": "P3", "area": "numbers & data", "title": "Money set in two faces within one trip header (mono total, sans split chip)"},
+        {"sev": "P3", "area": "numbers & data", "title": "Three formats for one metric: '1 of 8 in cart' vs '3' vs '1/1'", "screenshot": "theo-2.png"},
+        {"sev": "P3", "area": "microcopy", "title": "Three strings undersell the system: 'Set aside', 'Finish trip (1)', 'Receipt lines (item  price)'"}
+      ],
+      "patternsValidated": ["Three-face system (serif display / system sans / mono data) degrades gracefully — fallback holds hierarchy", "Numbers as data: mono + tabular-nums, receipt prices right-align to the cent", "Cart state triple-encoded in type (strike + color drop + background)", "Ghost typing typographically honest (committed size, dashed frame, attribution)", "Empty state and progressive-relabel microcopy earn their place", "Group labels are the one correct ALL-CAPS use"],
+      "wowVote": {"pick": "Pen strike → struck-through type"}
+    },
+    {
+      "persona": "Noor (motion & feel)",
+      "actuallyRan": "Instrumented tap/swipe/long-press latency, ink pointer-to-frame timing, ghost handoff polling, a mid-swipe remote-commit collision, snack stacking, finish-trip on both sides, a 120-card mid-scroll displacement test, and a reduced-motion context; the current app judged from the dossier only.",
+      "headline": "Optimistic local-first feel is excellent (2.9ms mutation, ink at 11.9ms pointer-to-frame, seamless ghost handoff) — but a remote commit mid-swipe yields a phantom archive whose undo duplicates the card on both phones, the finish-trip moment has zero motion and is invisible to the partner, ink undo is unreachable on touch, and archive/delete/moves vanish with no exit motion.",
+      "currentApp": [
+        {"sev": "P1", "area": "ink/drawing", "title": "Stroke latency budget for RN drawing is unproven (UI-thread Skia/Reanimated ≤1 frame vs 50–150ms JS-bridge lag)", "verify": true},
+        {"sev": "P1", "area": "live typing", "title": "Keystroke-echo latency and typing semantics undefined (p50 ≤300ms mirrored, or indicator with ~2s TTL)", "verify": true},
+        {"sev": "P1", "area": "chat", "title": "Chat send optimism and pending-state feel unverified (<50ms local render, pending→sent)", "verify": true},
+        {"sev": "P1", "area": "loop closure", "title": "No delete/archive means the loop has no ending and no finish moment — the emotional peak is structurally absent", "verify": false},
+        {"sev": "P2", "area": "check-off feel", "title": "Check-off haptics and remote check attribution unknown (impact ≤50ms; partner-side attributed pulse; no scroll yank)", "verify": true},
+        {"sev": "P2", "area": "capture sheet", "title": "'5 doors' capture sheet spring configs need a measured pass (response 0.35–0.45s, damping 0.85–1.0, interruptible)", "verify": true}
+      ],
+      "prototype": [
+        {"sev": "P0", "area": "sync x gesture continuity", "title": "Remote commit mid-swipe yanks the card, then release fires a phantom action — undo then duplicates the card on both clients"},
+        {"sev": "P1", "area": "swipe grammar", "title": "Reveal order contradicts thresholds: shallow left-swipe shows Delete fully but fires Archive", "screenshot": "noor-1.png"},
+        {"sev": "P1", "area": "remote attribution", "title": "remote-pulse is dead code — partner changes land with zero motion cue, and recreated elements skip transitions"},
+        {"sev": "P1", "area": "motion lifecycle", "title": "Stale .pop class re-animates old cards on every subsequent commit — motion misattributes change"},
+        {"sev": "P1", "area": "finish-trip moment", "title": "The emotional peak has zero motion for the actor and is literally invisible to the partner", "screenshot": "noor-4.png"},
+        {"sev": "P1", "area": "ink undo", "title": "Ink undo is unreachable: Ctrl/Cmd+Z only works while a CARD has focus, and touch has nothing"},
+        {"sev": "P2", "area": "snackbar", "title": "Second snack replaces the first and destroys its Undo; the snack also swallows taps on the card beneath it"},
+        {"sev": "P2", "area": "scroll continuity", "title": "Chat force-scrolls to bottom on any incoming commit; sheet content displaces 72px under a mid-scroll reader"},
+        {"sev": "P2", "area": "missing state motion", "title": "Archive, delete, aisle-move and group create/remove have no exit/travel motion — things vanish and teleport"},
+        {"sev": "P2", "area": "ink fade + ghost lifecycle", "title": "Doodle 'fade' is a hard opacity pop at 2.4s, and an abandoned ghost card shimmers forever"},
+        {"sev": "P2", "area": "reduced motion", "title": "Nudge state is carried ONLY by animation — invisible under prefers-reduced-motion", "screenshot": "noor-2.png"},
+        {"sev": "P3", "area": "gesture affordance", "title": "No arming cue during the 480ms long-press, right-swipe reveals blank paper, drags hit hard clamp walls"}
+      ],
+      "patternsValidated": ["Optimistic local-first feel: pointerup → mutation 2.9ms, painted next frame", "Drag physics skeleton right: 1:1 tracking, 180ms decelerating snap-back, forgiving thresholds", "Ink immediate and smooth: 11.9ms avg pointer-to-frame; preview → shared stroke handoff swaps within one frame", "Ghost typing hands off to the real card within ~50ms, no double-appearance", "480ms long-press + vibrate matches platform convention", "popin is the right voice for a new card", "Reduced-motion: check state and ghost stay legible statically"],
+      "wowVote": {"pick": "Strike-to-check pen gesture (needs its 300ms burn-in beat)"}
+    },
+    {
+      "persona": "Iris (UI craft)",
+      "actuallyRan": "Drove the live prototype with Playwright in isolated rooms using 2–3 simultaneous clients at 390x844 and 768x1024 in both themes, measuring every claim via getComputedStyle/getBoundingClientRect; the shipped app judged from the dossier only.",
+      "headline": "The paper language is coherent and cart-state hierarchy reads at a glance — but every floating surface was placed by magic number (drawer beheads the chip row, snack covers the bulk bar, dock occludes the last cards), ink is screen-anchored (216px wrong-card drift after three adds), four hard-coded hexes collapse in dark mode, and presence colors run out at three people.",
+      "currentApp": [
+        {"sev": "P1", "area": "spacing system", "title": "No enforced 4/8pt spacing token scale across Today-tab tiles (the signature of per-tile hand-tuned padding)", "verify": true},
+        {"sev": "P1", "area": "safe areas", "title": "Safe-area insets on the capture '+' sheet and any bottom dock/composer (classic RN miss)", "verify": true},
+        {"sev": "P1", "area": "keyboard avoidance", "title": "Grocery add input and chat composer vs the iOS keyboard — composer must ride the keyboard", "verify": true},
+        {"sev": "P1", "area": "drawing layer", "title": "Ink strokes must be anchored to content (not screen coords) and rendered at device pixel ratio", "verify": true},
+        {"sev": "P2", "area": "tile parity", "title": "Gutter, radius, and baseline parity across Today-tab tiles built in separate sessions", "verify": true},
+        {"sev": "P2", "area": "dynamic type", "title": "AX text sizes vs fixed-height tiles and budget charts (clipping, label collisions)", "verify": true},
+        {"sev": "P2", "area": "chat surface", "title": "Bubble max-width, badge overflow past 9, typing-indicator reserved height", "verify": true},
+        {"sev": "P2", "area": "receipt visuals", "title": "Receipt-reading screen parity with the July Split mock (mono tabular numerals, 44pt claim rows)", "verify": true},
+        {"sev": "P2", "area": "touch targets", "title": "44pt minimum on the 5 capture doors and all list-row controls", "verify": true},
+        {"sev": "P3", "area": "dark mode", "title": "Dark-parity sweep for hard-coded light-theme colors and vanishing shadows (add border fallbacks)", "verify": true}
+      ],
+      "prototype": [
+        {"sev": "P1", "area": "layout/overlap", "title": "Open drawer beheads the suggestion-chip row: fixed bottom:118px vs a real 154.6px dock", "screenshot": "iris-1.png"},
+        {"sev": "P1", "area": "layout/overlap", "title": "Snack and bulk bar share the same bottom slot; the snack fully covers the bulk actions", "screenshot": "iris-2.png"},
+        {"sev": "P1", "area": "layout/occlusion", "title": "Floating chrome occludes the last cards; bulk bar makes the bottom two rows unreachable", "screenshot": "iris-2.png"},
+        {"sev": "P1", "area": "ink layer", "title": "Ink is screen-anchored: 3 added cards moved content 216px, the doodle stayed and now marks the wrong card", "screenshot": "iris-3.png"},
+        {"sev": "P1", "area": "dark parity", "title": "Hard-coded accent-on-white text collapses in dark: bulkbar Delete 1.68:1, swipe labels 2.36–2.94:1, badge/send 2.79:1", "screenshot": "iris-4.png"},
+        {"sev": "P2", "area": "contrast (light)", "title": "Smallest text fails AA in light: 44%-alpha ink at 12–12.5px = 2.62–2.68:1"},
+        {"sev": "P2", "area": "type scale", "title": "16 declared font sizes with five half-pixel steps — an ad-hoc ramp, not a scale"},
+        {"sev": "P2", "area": "alignment", "title": "Left-edge drift: labels +2px off the 14px edge; chip text 27px vs input text 31.5px; tablet drawer outdents the column 14px"},
+        {"sev": "P2", "area": "realtime UI", "title": "Ghost card renders off-viewport and 179px from where the card lands"},
+        {"sev": "P2", "area": "layout/overlap", "title": "The snack drops inside the open Trips drawer, covering the trip row beneath", "screenshot": "iris-5.png"},
+        {"sev": "P2", "area": "microcopy/taxonomy", "title": "Three names for one concept: 'Archive — keep for later' lands in 'Set aside' under 'Trips'; the undated bucket sorts between dated trips", "screenshot": "iris-5.png"},
+        {"sev": "P2", "area": "touch targets", "title": "Sub-44pt band: Pen/Store 40px, panel summaries 42px, chips 33.6px"},
+        {"sev": "P2", "area": "presence", "title": "Person colors collapse at 3+ users: two people render the identical blue", "screenshot": "iris-4.png"},
+        {"sev": "P3", "area": "iOS behavior", "title": "#chatinput at 15px triggers Safari auto-zoom on focus"},
+        {"sev": "P3", "area": "store mode", "title": "aria promises 'aisle order' nothing reorders; coach still advertises the hidden pen; chips eat 46px of dock"},
+        {"sev": "P3", "area": "edit menu", "title": "607px (72% viewport) to edit one card; Save has no primary treatment"},
+        {"sev": "P3", "area": "density", "title": "5 full cards per first screen; no dense mode for 40-item sheets"}
+      ],
+      "patternsValidated": ["Cart-state hierarchy reads at a glance (tick fill + strikethrough + tint)", "4px person-colored spine + colored byline = attribution without avatars, survives dark", "The paper language is coherent, not costume (dot grid, serif display, tabular mono, perforated trips, split chips)", "Undo after every destructive act held in every test — reversibility, not confirmation dialogs", "Long content never breaks the frame; zero horizontal overflow anywhere", "'sheet is clean' microcopy lands", "Live presence theater synced across 3 clients; reduced-motion kills it for those who need that"],
+      "wowVote": {"pick": "Pen strike-through-to-check with person-colored ink — but only shipped with per-card anchoring (unanchored ink pointing at the wrong card between partners is worse than no ink)"}
+    }
+  ]
+}
