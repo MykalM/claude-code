@@ -980,10 +980,12 @@
     sizeInk();
   }
   function sizeInk() {
+    if (filtering) return;
     const h = Math.max(sheet.offsetHeight, stage.offsetHeight, 280);
     ink.style.height = h + "px";
     ink.setAttribute("width", stage.offsetWidth);
     ink.setAttribute("height", h);
+    reprojectInk();
   }
 
   /* ── snackbar & undo stack ─────────────────────── */
@@ -1565,6 +1567,7 @@
   /* type-to-filter: the add box doubles as search (per-viewer via data-local-hidden) */
   function applyFilter(q) {
     q = q.trim().toLowerCase();
+    filtering = !!q;
     for (const c of $$(".card", sheet)) {
       const hit = !q || $(".t", c).textContent.toLowerCase().includes(q);
       if (hit) c.removeAttribute("data-local-hidden");
@@ -1576,7 +1579,7 @@
       else g.setAttribute("data-local-hidden", "1");
     }
   }
-  function clearFilter() { applyFilter(""); }
+  function clearFilter() { applyFilter(""); sizeInk(); }
   $("#addbtn").addEventListener("click", doAdd);
   addinput.addEventListener("keydown", (e) => { if (e.key === "Enter") doAdd(); });
   addinput.addEventListener("input", () => { ephemeral("ghost", { text: addinput.value.trim() }); applyFilter(addinput.value); });
@@ -1605,6 +1608,31 @@
 
   /* ── ink: draw, classify, functional gestures ──── */
   let stroke = null;
+  /** Card boxes in stage space — what a stroke is anchored to and classified against. */
+  function cardRects() {
+    const sr = stage.getBoundingClientRect();
+    return $$(".card", sheet).map((c) => {
+      const r = c.getBoundingClientRect();
+      return { id: c.dataset.key, x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height, el: c };
+    });
+  }
+  /** Ink belongs to a card, not to a screen position: every stroke is stored
+      relative to its card and re-placed whenever the sheet reflows. Without
+      this a doodle drifts onto a neighbouring item — measured at 216px in the
+      evaluation — and "not THAT one" starts pointing at the wrong thing. */
+  let filtering = false;
+  function reprojectInk() {
+    if (filtering) return;
+    const rects = cardRects();
+    for (const p of $$("path[data-key]", ink)) {
+      const anchor = p.dataset.anchor;
+      if (!anchor) continue;
+      const card = rects.find((r) => r.id === anchor);
+      if (!card) { p.remove(); continue; }   // the item is gone; so is its mark
+      if (!card.w && !card.h) continue;      // hidden right now — leave it where it is
+      p.setAttribute("transform", "translate(" + Math.round(card.x) + " " + Math.round(card.y) + ")");
+    }
+  }
   function stagePoint(e) {
     const r = stage.getBoundingClientRect();
     return [Math.round(e.clientX - r.left), Math.round(e.clientY - r.top)];
@@ -1692,15 +1720,25 @@
       return;
     }
     const fin = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    fin.setAttribute("d", pathD(pts));
+    const rects = cardRects();
+    const mid = pts[Math.floor(pts.length / 2)];
+    let host = rects.find((r) => mid[0] >= r.x && mid[0] <= r.x + r.w && mid[1] >= r.y && mid[1] <= r.y + r.h);
+    if (!host) {
+      let bestD = Infinity;
+      for (const r of rects) { const d = Math.abs(r.y + r.h / 2 - mid[1]); if (d < bestD) { bestD = d; host = r; } }
+      if (host && bestD > (host.h || 64) * 1.5) host = null;
+    }
+    const ox = host ? Math.round(host.x) : 0, oy = host ? Math.round(host.y) : 0;
+    fin.setAttribute("d", pathD(pts.map(([x, y]) => [x - ox, y - oy])));
+    if (host) { fin.dataset.anchor = host.id; fin.setAttribute("transform", "translate(" + ox + " " + oy + ")"); }
     fin.setAttribute("data-by", me.id);
     fin.setAttribute("data-key", "k" + uid());
     ink.appendChild(fin);
     setTimeout(() => { fin.setAttribute("data-faded", "1"); }, 2400);
     broadcast(["ink"]);
     lastStrokeEl = fin;
-    snack("Doodle kept — it fades but stays", () => {
-      if (fin.isConnected) { fin.remove(); broadcast(["ink"]); }
+    snack("Mark kept — it stays with this item", () => {
+      if (fin.isConnected) { fin.remove(); reprojectInk(); broadcast(["ink"]); }
     });
   });
   let lastStrokeEl = null;
@@ -1710,15 +1748,23 @@
     const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
     const w = maxx - minx, h = maxy - miny;
     let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    let flips = 0;
-    for (let i = 2; i < pts.length; i++) {
-      const a = pts[i - 1][0] - pts[i - 2][0], b = pts[i][0] - pts[i - 1][0];
-      if (a * b < 0 && Math.abs(a) > 2 && Math.abs(b) > 2) flips++;
+    let flips = 0, dir = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const dx = pts[i][0] - pts[i - 1][0];
+      if (Math.abs(dx) < 2) continue;
+      const sign = dx > 0 ? 1 : -1;
+      if (dir && sign !== dir) flips++;
+      dir = sign;
     }
     const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
-    const stageR = stage.getBoundingClientRect();
-    const hit = document.elementsFromPoint(cx + stageR.left, cy + stageR.top).find(n => n.classList && n.classList.contains("card"));
-    const card = hit || null;
+    const rects = cardRects();
+    let box = rects.find((r) => cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h);
+    if (!box) {
+      let bestD = Infinity;
+      for (const r of rects) { const d = Math.abs(r.y + r.h / 2 - cy); if (d < bestD) { bestD = d; box = r; } }
+      if (box && bestD > (box.h || 64)) box = null;
+    }
+    const card = box ? box.el : null;
     const closed = Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < Math.max(46, len * 0.18);
     if (card) {
       const cr = card.getBoundingClientRect();

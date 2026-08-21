@@ -1,4 +1,4 @@
-# Phase 0 — `sheet-core`
+# Phase 0 — the data layer and the wow's engine
 
 The evaluation's eight agents converged on one gating requirement: **delete and
 archive cannot ship on top of whole-sheet snapshot sync.** They proved it by
@@ -61,6 +61,41 @@ failures that remain on the left are the couple agent's original findings
 reproducing on demand: each partner's own items vanishing when both type at
 once, five of five adds lost in a burst, and a dead-aisle check-off silently
 reverted by the partner's next commit.
+
+## `ink-gestures.mjs` — the wow feature's engine
+
+Functional ink is the chosen wow: strike a card to check it, scribble to
+delete, circle to nudge. Two things decide whether it lands or embarrasses you,
+and both are here, with **no DOM in the module** so it runs under Skia in React
+Native exactly as it does under SVG on the web:
+
+- **Classification** — `classifyStroke(points, cardRects)` returns
+  `strike | scribble | circle | doodle | dot` with the card it refers to.
+  Direction reversals are tracked as a running sign with a deadband, because a
+  real hand decelerates almost to zero at each turn; comparing only adjacent
+  segments misses the reversal exactly where it happens (that bug was live in
+  the first cut and is now a test).
+- **Anchoring** — a stroke belongs to a **card**, not a screen position.
+  `anchorStroke` stores points relative to the item; `projectStroke` re-places
+  them after any reflow and returns `null` when the item is gone, so a mark
+  about a deleted card dies with it instead of pointing at its neighbour.
+
+The evaluation measured a doodle drifting **216 px onto the wrong card** after
+three items were added above it, and the verdict was that unanchored ink between
+partners is worse than no ink — "not THAT one" becomes a lie the app is telling.
+`ink-drift.mjs` replays that exact repro against the running UI:
+
+```
+node evals/grocery-cards/phase0/ink-drift.mjs     # server must be running
+
+after drawing:       {"title":"Oat milk","dist":2,"inkY":327,"anchor":"c4"}
+after 3 adds above:  {"title":"Oat milk","dist":2,"inkY":543,"anchor":"c4"}
+ink moved 216px with the sheet; still marks "Oat milk"
+PASS — the mark stayed on its item
+PASS — deleting the item removed its mark
+```
+
+Same 216 px — now travelled *with* the card instead of away from it.
 
 ## Integrating
 

@@ -16,7 +16,7 @@ make this a 7 and find one wow feature."*
 | [`personas/findings.json`](./personas/findings.json) | Raw structured findings from all eight agents |
 | [`prototype/grocery-cards.html`](./prototype/grocery-cards.html) | **Reference implementation** — a working "what a 7 feels like" collaborative sheet (also published as a live artifact) |
 | [`prototype/sync-server.mjs`](./prototype/sync-server.mjs) | Two-client sync harness the persona agents drove it with |
-| [`phase0/`](./phase0) | **`sheet-core`** — the Phase 0 data layer as tested, portable code: per-item ops, tombstones, offline queue, deterministic merge (17/17 tests, each one a failure an agent reproduced) |
+| [`phase0/`](./phase0) | **`sheet-core`** (per-item ops, tombstones, offline queue, deterministic merge) and **`ink-gestures`** (the wow's DOM-free classifier + card anchoring) — 31 tests, plus the dual-transport gauntlet and the ink-drift repro |
 | [`screens/`](./screens) | Screenshots captured by the persona agents |
 | [`rerun/local-eval-prompt.md`](./rerun/local-eval-prompt.md) | Paste-ready prompt to run the true in-app pass on the real trevio codebase |
 
