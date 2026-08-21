@@ -12,8 +12,8 @@ make this a 7 and find one wow feature."*
 |---|---|
 | [`report.md`](./report.md) | **The deliverable** — grade, rubric, issue log, plan to 7, the wow feature |
 | [`evidence.md`](./evidence.md) | Every fact known about the current feature, with sources, and the access statement |
-| [`personas/personas.md`](./personas/personas.md) | The five persona agents and what each hunts |
-| [`personas/findings.json`](./personas/findings.json) | Raw structured findings from all five agents |
+| [`personas/personas.md`](./personas/personas.md) | The eight agents — five user personas + three UI experts — and what each hunts |
+| [`personas/findings.json`](./personas/findings.json) | Raw structured findings from all eight agents |
 | [`prototype/grocery-cards.html`](./prototype/grocery-cards.html) | **Reference implementation** — a working "what a 7 feels like" collaborative sheet (also published as a live artifact) |
 | [`prototype/sync-server.mjs`](./prototype/sync-server.mjs) | Two-client sync harness the persona agents drove it with |
 | [`screens/`](./screens) | Screenshots captured by the persona agents |

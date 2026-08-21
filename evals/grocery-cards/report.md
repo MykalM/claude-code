@@ -1,6 +1,6 @@
 # Grocery Cards, Graded
 
-**Verdict: <!--GRADE--> — provisional, evidence-based.** The concept is a 6; the
+**Verdict: 3.5 / 7 — provisional, evidence-based.** The concept is a 6; the
 shipped card lifecycle is a 2; the real-time layer that should be the moat is, by the
 founder's own account, a liability. The path to 7 is concrete, mostly small-to-medium
 efforts, and starts with one unglamorous move: let people delete and archive cards.
@@ -24,11 +24,16 @@ drive. So this evaluation is built from three legs, each honest about what it is
    ([`prototype/`](./prototype), published as the live artifact **Sheet Seven**) that
    demonstrates the target: full card lifecycle, functional ink, chat, trips. Built so
    the plan below is *demonstrated, not described*.
-3. **Five persona agents** — couples, solo shopper, new user, power user,
-   accessibility auditor — each did an expert pass over the current feature (claims
-   tied to dossier facts, marked `VERIFY-IN-APP` where only the real app can confirm)
-   **and** genuinely drove the reference implementation in real browsers (two
-   simultaneous phone-viewport clients where the persona called for it).
+3. **Eight agents** — five user personas (a couple on two simultaneous phones, a
+   mid-store solo shopper, a cold-start new user, a six-week power user, an
+   accessibility auditor) plus a three-expert UI panel added at the founder's request
+   (spacing/layout, typography/hierarchy, motion/feel). Each did an expert pass over
+   the current feature (claims tied to dossier facts, marked `VERIFY-IN-APP` where
+   only the real app can confirm) **and** genuinely drove the reference implementation
+   in real browsers — measured, not vibed: computed styles, WCAG contrast math, AX
+   trees, instrumented gestures, latency probes, two-client concurrency races. Their
+   findings drove a ~50-item fix batch; three agents were then resumed to re-verify
+   the fixed build.
 
 Nothing from the live app was executed here; grades carry a confidence tag, and
 [`rerun/local-eval-prompt.md`](./rerun/local-eval-prompt.md) runs the true in-app pass
@@ -47,10 +52,21 @@ do it forever after).
 | Accessibility | **3/7** | Low — provisional | Unknown. Gesture-heavy layers (drawing, live typing) rarely ship accessible v1; every persona-agent pass on the *reference* surfaced how much deliberate work this takes. |
 | Delight | **4/7** | Medium | Ink + chat on a grocery list *is* a delight bet nobody else makes — but per the founder it underdelivers, which today makes it clutter, not magic. |
 
-**Overall: <!--GRADE-->.** Weighted toward the two things the founder asked about
+**Overall: 3.5 / 7** (confidence range 3–4.5 pending the in-app pass). Weighted toward the two things the founder asked about
 (lifecycle, real-time), because those are also what a couple touches every single day.
 
-<!--PERSONA-ADJUSTMENTS-->
+**How the agent evidence moved the needle.** The eight runs hardened, rather than
+softened, the provisional scores. The couple agents demonstrated — with measured
+divergence and a 10-of-20-adds-lost burst on the *deliberately naive* testbed
+transport — exactly what same-second races do to a shared list, turning "resilience 3,
+low confidence" into the plan's gating requirement (per-item operations, tombstones,
+offline queue). Marcus quantified why snapshot-style sync can't carry a real household
+(129KB per tap at 128 cards; 13.5MB in one hygiene session). Elena and the UI panel
+showed how much deliberate work the accessible, well-set version takes even in a
+purpose-built reference (contrast tokens, dialog focus, undo reachability, type scale
+— all found and fixed there), which is precisely the work the shipped app still has in
+front of it. Nothing surfaced that argues the current feature is better than 3.5; the
+one score that could move *up* fast is lifecycle — Phase 0 alone takes it 2 → 5.
 
 ## 3 · The issue log
 
@@ -73,12 +89,54 @@ do it forever after).
 **Persona findings on the current feature** (each tied to a dossier fact; `VERIFY` =
 needs the in-app pass to confirm):
 
-<!--CURRENT-FINDINGS-->
+| # | Sev | Finding (persona) | Grounding |
+|---|---|---|---|
+| C1 | P0 | The only "removal" is lying to the checkbox — which poisons spend history and the rhythm engine downstream (Marcus) | F1/F2 + memo: receipts, `dueness`, refill nudge consume this data · `VERIFY` |
+| C2 | P1 | Count-based nudges drift into lies on an append-only list — "the list has six things on it" stops being true within weeks (Marcus, Sam, Priya) | Memo quotes counts directly · `VERIFY` |
+| C3 | P1 | Weekly staples force a bad choice: permanent duplicates or un-checking away purchase history (Marcus) | F1 + memo cadence engine · `VERIFY` |
+| C4 | P1 | Stale items under partner attribution breed blame and fall-back-to-text — the exact failure the feature exists to kill (Maya+Jordan, Marcus) | F1 + memo "every couple currently does badly over text" |
+| C5 | P1 | The core loop (partner adds while you shop) lives in grocery-store dead zones and the offline/conflict story is unknown; the testbed demonstrated what silent loss there does to trust (Sam, Elena, Maya+Jordan) | Dossier unknowns · `VERIFY` |
+| C6 | P1 | Lists bound to place kinds fragment the couple's single mental "our list" (Maya+Jordan) | Memo fact · `VERIFY` |
+| C7 | P1 | "The trip closes itself" (receipts) contradicts no-archive — where do bought cards go? The answer decides the fix's cost (Sam, Marcus) | Memo vs F2 · `VERIFY` |
+| C8 | P1 | An invitee's first session lands on an already-lived-in, uncleanable sheet — worst possible first impression, and invites are the growth path (Priya) | F1/F2 + memo invite tokens |
+| C9 | P1 | Drawing is an input channel with no accessible equivalent; live typing, if keystroke-mirrored, will flood screen readers without throttled polite semantics (Elena) | F3/F4 · `VERIFY` |
+| C10 | P1 | Foreground-only location makes howFar distances silently stale the moment a phone is pocketed — honest staleness marking needed (Sam, Elena) | Memo fact · `VERIFY` |
+| C11 | P1 | Likely no type-scale/spacing tokens (the root behind "Spacing and layout issues"); Dynamic Type at AX sizes on fixed-height tiles/cards is the top RN clipping risk (Theo, Iris) | Session history · `VERIFY` |
+| C12 | P2 | Ink must anchor to cards, not screen coordinates — the reference measured a 216px wrong-card drift after three adds; between partners that's miscommunication, not decoration (Iris, Noor) | F3 · `VERIFY` |
+| C13 | P2 | Chat/typing/check-off feel bars to verify on device: send-optimism <50ms, stroke latency ≤1 frame (UI-thread rendering), keystroke echo p50 ≤300ms, check haptic ≤50ms (Noor, Theo) | F3–F5 · `VERIFY` |
+| C14 | P3 | Solo-start experience is undefined — every documented loop assumes a second person, but "individuals" are a named persona (Priya) | Founder brief · `VERIFY` |
+
+The full per-persona detail (severities, repro logic, suggested fixes) is in
+[`personas/findings.json`](./personas/findings.json).
 
 **What the persona agents found driving the reference implementation** (issues in the
 *plan*, already observed for real — the plan below incorporates the fixes):
 
-<!--PROTO-FINDINGS-->
+The agents filed **67 findings against the reference implementation itself** — that
+was the point of building it: every issue found there is an issue caught *before* it
+reaches Trevio's plan. Three classes:
+
+- **Deliberate demonstrations (kept, documented).** The testbed intentionally syncs
+  by naive whole-region snapshots; the couple, Sam, and Marcus broke it on demand
+  (lost concurrent adds, criss-crossed check-offs, 129KB-per-tap payloads, silent
+  offline loss). These are the measured argument for plan item 8 — per-item
+  operations with tombstones and an offline queue — and the published live artifact
+  doesn't share them (it rides the platform's per-element journal instead).
+- **Real design bugs (fixed in v2, re-verified by resumed agents).** Highlights: the
+  coach line could literally cause a delete (Priya); the swipe reveal showed Delete
+  while release performed Archive (found independently by four agents — now a
+  zone-based reveal where the visible button is the action that fires); bulk
+  operations lacked undo while singles had it (Marcus); restores lost qty/note/author
+  (Marcus); the faint-ink text tier failed contrast at 2.6:1 and four dark-mode fills
+  fell to 1.7–2.9:1 (Elena, Theo, Iris — token repairs); dialogs never took focus and
+  undo was pointer-only in a 6-second window (Elena — focus trap + a ⌘Z undo stack);
+  the ghost card rendered off-viewport (three agents — now a docked pill); ink undo
+  was unreachable on touch (Noor); "Set aside" was an undated second landfill (Iris,
+  Marcus — now dated "Saved for later" buckets, and bring-back copies from immutable
+  trip history instead of consuming it).
+- **Judgment calls the panel endorsed.** Whole-card tap targets, undo-not-confirm,
+  trips-as-archive, the paper language, mono tabular money, ghost typing, and
+  strike-to-check all survived adversarial use and are safe to lift into Trevio as-is.
 
 ## 4 · The plan to 7
 
@@ -119,7 +177,7 @@ app with an existing sync channel.
    **card-reference chips** (tap → scroll + pulse the card), reactions, unread pill,
    typing indicator, and system lines for sheet events — chat doubles as the activity
    ledger. Bar: iMessage-clean, not IRC-log.
-7. **Drawing → functional ink (M–L).** Per-person colored strokes with midpoint
+7. **Drawing → functional ink — this is the wow feature, see §5 (M–L).** Per-person colored strokes with midpoint
    smoothing, undo-my-last, fade-to-background after a beat, attribution. Then the
    move that changes its meaning — **ink as gestures**: strike through a card to check
    it, scribble it out to delete (with inline confirm), circle it to nudge your
@@ -137,31 +195,52 @@ app with an existing sync channel.
    broken.
 10. **Quick-add intelligence (S–M).** "2 lemons" parses; category auto-guess; dedupe
     ("already on the sheet — bump it?"); suggestion chips from *your* history.
-11. **The wow feature (L)** — next section.
+11. **Close the Trip — the Phase 2 capstone (L)** — §5 runner-up: receipt → priced
+    cards → archived trip → split → budget tile.
 12. **Polish pass (S each).** Empty states with a voice, first-run coach line, haptics
     on check/strike, reduced-motion + VoiceOver labels that announce card state
     changes.
 
 ## 5 · The wow feature
 
-Three candidates, all buildable on what the dossier proves you already have:
+Three candidates, all buildable on what the dossier proves you already have — and a
+vote from all eight agents after using each in anger:
 
-| Candidate | Built on | Why it could be The One |
+| Candidate | Built on | Agent votes |
 |---|---|---|
-| **A · Close the Trip** — receipt closes the loop | Receipt OCR (Aug 16 session), Split mock, budget tiles, Trips (Phase 0) | Finish trip → snap receipt → prices land on the very cards you shopped → trip archives *priced* → one-tap split → budget tile updates. Nobody closes list → shop → receipt → split → budget in one sweep. |
-| B · Functional ink | The existing drawing layer | Redeems the weakest feature into the signature interaction; demos in 5 seconds. |
-| C · Who's-closest handoff | `howFar`, learned places, rhythm | Your own memo's thesis — it belongs to the How Far track, not to the sheet. |
+| **A · Functional ink** — the pen *means* it | The existing drawing layer | **4** — Priya ("teaches itself: I crossed out a card the way anyone would on paper"), Theo ("gesture and typography are the same metaphor"), Noor ("the moment the sheet feels like shared paper"), Iris ("the one gesture no grocery app has — but only shipped with per-card anchoring") |
+| B · Close the Trip — receipt closes the loop | Receipt OCR (Aug 16 session), Split mock, budget tiles, Trips (Phase 0) | 1 — Sam ("the clearest bridge from today's feature to a 7/7") |
+| C · Who's-closest handoff | `howFar`, learned places, rhythm | 0 — it's already your How Far memo's thesis; it belongs to that track |
 
-<!--WOW-VOTES-->
+*(Remaining votes named enabling patterns rather than features: ghost typing —
+Maya+Jordan; undo-everywhere — Marcus; the accessible keyboard-drivable foundation —
+Elena. All three ship inside the phases above.)*
 
-**Pick: A — Close the Trip.** Functional ink ships anyway in Phase 1 (it's an
-interaction upgrade, not a bet), and C is already the How Far plan. Close the Trip is
-the one that *compounds*: it turns the new archive into a priced household ledger,
-answers "what does our week actually cost," feeds the budget tile you're already
-building, and is the only candidate with a monetization edge (the receipt/affiliate
-work you've already explored). The reference implementation demos the whole loop —
-finish trip → paste receipt → fuzzy match → totals + "split · $6.96 each" chip on the
-archived trip.
+**The wow: A — Functional ink.** Strike a line through a card and it checks itself
+off, synced to your partner's phone. Scribble a card out and it offers to delete.
+Circle it and it pulses on everyone's sheet as a nudge. Per-person colored, smoothed,
+undoable, and — non-negotiable, per Iris's 216px drift measurement — **anchored to the
+card, not the screen**. This is the answer the evaluation kept converging on because
+it inverts your own complaint: the drawing layer stops being the thing that "could be
+better looking" and becomes the reason the sheet feels like one piece of paper two
+people are holding. It demos in five seconds, no other grocery app has it, and every
+agent who tried it classified strike/scribble/circle correctly on their first attempt
+in the reference implementation. Build sketch for Trevio: strokes as
+`{anchorCardId, points[], author, t}` on the existing session channel; render
+UI-thread (Skia/Reanimated) within one frame; classify on stroke end (the reference's
+thresholds — width > 55% of card, ≤2 direction flips = strike; ≥5 flips = scribble;
+closed loop enclosing center = circle — transferred cleanly); Noor's 300ms "burn-in"
+beat when a strike converts to a strikethrough. Effort L, and Phase 0 is a
+prerequisite (scribble-to-delete needs delete to exist).
+
+**Runner-up, promoted to the Phase 2 capstone: B — Close the Trip.** It compounds
+everything you already own — finish trip → snap receipt → prices land on the very
+cards you shopped → the trip archives *priced* → one-tap split (your Split mock) →
+the budget tile updates. It's the loop nobody else closes, it's the archive's reason
+to exist, and it's the only candidate with a monetization edge. The reference
+implementation demos it end-to-end today (receipt matching, totals, "split · $6.96
+each", immutable trip history with bring-back), and Noor specced its missing
+celebration beat (cards FLIP-sweep into Trips, ≤900ms, reduced-motion fallback).
 
 ## 6 · Verification path
 

@@ -1,5 +1,5 @@
 <title>Sheet Seven</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,620;1,9..144,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&display=swap">
 <style>
   :root {
     --paper: #F6F2EA;
@@ -7,10 +7,12 @@
     --card: #FFFEFA;
     --card-done: #F4EFE4;
     --ink: #26221B;
-    --ink-soft: rgba(38,34,27,.66);
-    --ink-faint: rgba(38,34,27,.44);
+    --ink-soft: rgba(38,34,27,.68);
+    --ink-faint: rgba(38,34,27,.62);
+    --ring: rgba(38,34,27,.55);
     --rule: rgba(38,34,27,.13);
     --rule-strong: rgba(38,34,27,.22);
+    --dock-h: 150px;
     --acc-a: #B4552F;
     --acc-a-soft: rgba(180,85,47,.13);
     --acc-b: #33628C;
@@ -30,7 +32,8 @@
     :root:not([data-theme="light"]) {
       --paper: #16130E; --paper-dot: rgba(242,236,223,.07);
       --card: #221E16; --card-done: #1B1811;
-      --ink: #F2ECDF; --ink-soft: rgba(242,236,223,.68); --ink-faint: rgba(242,236,223,.46);
+      --ink: #F2ECDF; --ink-soft: rgba(242,236,223,.7); --ink-faint: rgba(242,236,223,.62);
+      --ring: rgba(242,236,223,.5);
       --rule: rgba(242,236,223,.14); --rule-strong: rgba(242,236,223,.24);
       --acc-a: #E0805A; --acc-a-soft: rgba(224,128,90,.16);
       --acc-b: #7FA8CE; --acc-b-soft: rgba(127,168,206,.16);
@@ -43,7 +46,8 @@
   :root[data-theme="dark"] {
     --paper: #16130E; --paper-dot: rgba(242,236,223,.07);
     --card: #221E16; --card-done: #1B1811;
-    --ink: #F2ECDF; --ink-soft: rgba(242,236,223,.68); --ink-faint: rgba(242,236,223,.46);
+    --ink: #F2ECDF; --ink-soft: rgba(242,236,223,.7); --ink-faint: rgba(242,236,223,.62);
+    --ring: rgba(242,236,223,.5);
     --rule: rgba(242,236,223,.14); --rule-strong: rgba(242,236,223,.24);
     --acc-a: #E0805A; --acc-a-soft: rgba(224,128,90,.16);
     --acc-b: #7FA8CE; --acc-b-soft: rgba(127,168,206,.16);
@@ -64,9 +68,19 @@
     font-size: 16px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
-    padding-bottom: 150px;
+    padding-bottom: calc(var(--dock-h) + 20px);
     overscroll-behavior-y: contain;
   }
+  body.has-bulk { padding-bottom: calc(var(--dock-h) + 104px); }
+  /* dark-theme repairs: text on accent fills flips to dark ink (measured 1.7–2.9:1 otherwise) */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .acts button, :root:not([data-theme="light"]) .badge,
+    :root:not([data-theme="light"]) #chatsendbtn { color: #16130E; }
+    :root:not([data-theme="light"]) .bulkbar .bb-delete { color: #9C3D2E; }
+  }
+  :root[data-theme="dark"] .acts button, :root[data-theme="dark"] .badge,
+  :root[data-theme="dark"] #chatsendbtn { color: #16130E; }
+  :root[data-theme="dark"] .bulkbar .bb-delete { color: #9C3D2E; }
   .wrap { max-width: 540px; margin: 0 auto; padding: 0 14px; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
   button:focus-visible, [tabindex]:focus-visible, input:focus-visible, summary:focus-visible {
@@ -76,8 +90,7 @@
   /* ── header ─────────────────────────────────────── */
   header { padding: 20px 0 10px; }
   .head-top { display: flex; align-items: center; gap: 10px; }
-  h1 { font-family: var(--display); font-weight: 620; font-size: 30px; margin: 0; letter-spacing: -.01em; flex: 1; }
-  h1 .wk { font-style: italic; font-weight: 500; color: var(--ink-soft); }
+  h1 { font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.15; margin: 0; letter-spacing: -.01em; flex: 1; }
   .presence { display: flex; align-items: center; }
   .pdot {
     width: 30px; height: 30px; border-radius: 50%;
@@ -94,7 +107,7 @@
   .toolrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
   .tool {
     display: inline-flex; align-items: center; gap: 7px;
-    min-height: 40px; padding: 0 14px;
+    min-height: 44px; padding: 0 14px;
     border: 1px solid var(--rule-strong); border-radius: 999px;
     background: var(--card); color: var(--ink-soft);
     font-size: 14px; font-weight: 600;
@@ -117,7 +130,7 @@
   .group { margin: 0 0 4px; }
   .glabel {
     display: flex; align-items: baseline; gap: 8px;
-    margin: 16px 2px 8px; font-size: 12px; font-weight: 700;
+    margin: 16px 0 8px; font-size: 12px; font-weight: 700;
     letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint);
   }
   .glabel .gcount { font-family: var(--data); font-weight: 400; letter-spacing: 0; }
@@ -125,15 +138,20 @@
 
   .cardwrap { position: relative; border-radius: 12px; }
   .acts {
-    position: absolute; inset: 0; display: flex; justify-content: flex-end;
+    position: absolute; inset: 0; display: flex; justify-content: space-between;
     border-radius: 12px; overflow: hidden;
   }
   .acts button {
-    width: 84px; display: grid; place-items: center;
+    width: 84px; display: none; place-items: center;
     font-size: 13px; font-weight: 700; color: #FFFDF8;
   }
-  .acts .a-archive { background: var(--amber); }
-  .acts .a-delete { background: var(--danger); }
+  .acts .a-check { background: var(--green); margin-right: auto; }
+  .acts .a-archive { background: var(--amber); margin-left: auto; }
+  .acts .a-delete { background: var(--danger); margin-left: auto; }
+  /* the visible button IS the action that fires on release — one at a time */
+  .cardwrap[data-local-zone="check"] .a-check { display: grid; width: 100%; }
+  .cardwrap[data-local-zone="archive"] .a-archive { display: grid; width: 100%; }
+  .cardwrap[data-local-zone="delete"] .a-delete { display: grid; width: 100%; }
 
   .card {
     position: relative; z-index: 1;
@@ -149,7 +167,13 @@
   .card[data-by="B"] { border-left-color: var(--acc-b); }
   .card[data-local-swipe] { transition: none; }
   .card[data-local-sel="1"] { outline: 2px solid var(--acc-a); outline-offset: 1px; }
+  .card[data-local-arming] { transform: scale(.98); }
   .card[data-flag="nudge"] { animation: nudge 1.6s ease infinite; }
+  .card[data-flag="nudge"] .sub::after {
+    content: "nudged"; font-size: 11px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--amber); background: var(--amber-soft);
+    border-radius: 999px; padding: 1px 7px;
+  }
   @keyframes nudge { 0%,100% { box-shadow: var(--shadow); } 50% { box-shadow: 0 0 0 4px var(--amber-soft), var(--shadow); } }
   @keyframes popin { from { transform: scale(.97) translateY(4px); opacity: 0; } to { transform: none; opacity: 1; } }
   .card.pop { animation: popin .22s cubic-bezier(.3,.7,.3,1); }
@@ -158,7 +182,8 @@
 
   .tick {
     width: 26px; height: 26px; border-radius: 50%;
-    border: 2px solid var(--rule-strong);
+    border: 2px solid var(--ring);
+    background: none; padding: 0;
     display: grid; place-items: center;
     transition: background .15s ease, border-color .15s ease;
   }
@@ -169,11 +194,13 @@
   .card[data-state="cart"] .t { text-decoration: line-through; text-decoration-color: var(--ink-faint); color: var(--ink-soft); }
 
   .cbody { min-width: 0; }
-  .t { font-size: 16.5px; font-weight: 600; overflow-wrap: anywhere; }
-  .sub { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; color: var(--ink-faint); margin-top: 1px; }
+  .t { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  .sub { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 13px; color: var(--ink-faint); margin-top: 1px; }
   .qty:empty, .note:empty { display: none; }
   .qty { font-family: var(--data); }
-  .byline { letter-spacing: .02em; }
+  .qty::before { content: "×"; }
+  .note { flex-basis: 100%; order: 5; }
+  .byline { letter-spacing: .02em; margin-left: auto; font-weight: 600; }
   .card[data-by="A"] .byline { color: var(--acc-a); }
   .card[data-by="B"] .byline { color: var(--acc-b); }
   .more {
@@ -183,19 +210,34 @@
   .more:hover { background: var(--paper); color: var(--ink); }
 
   body[data-local-mode="store"] .card { min-height: 64px; }
-  body[data-local-mode="store"] .t { font-size: 18px; }
+  body[data-local-mode="store"] .t { font-size: 19px; }
   body[data-local-mode="store"] .tick { width: 30px; height: 30px; }
-  body[data-local-mode="store"] .more, body[data-local-mode="store"] #chatpanel,
-  body[data-local-mode="store"] #pentool { display: none; }
+  body[data-local-mode="store"] #pentool, body[data-local-mode="store"] .sugg,
+  body[data-local-mode="store"] .coach { display: none; }
+  body[data-local-mode="store"] .toolrow {
+    position: sticky; top: 0; z-index: 15; background: var(--paper);
+    padding: 8px 0; margin-top: 4px;
+  }
+  body[data-local-mode="store"] .card[data-state="cart"] { min-height: 40px; opacity: .55; padding-top: 4px; padding-bottom: 4px; }
+  body[data-local-mode="store"] .card[data-state="cart"] .sub { display: none; }
+  body[data-local-mode="store"] .card[data-state="cart"] .t { font-size: 15px; }
 
   #ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
   body[data-local-tool="pen"] #ink { pointer-events: auto; }
   #ink path { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+  #ink path { transition: opacity .6s ease; }
   #ink path[data-by="A"] { stroke: var(--acc-a); }
   #ink path[data-by="B"] { stroke: var(--acc-b); }
+  #ink path[data-by="C"] { stroke: var(--green); }
+  #ink path[data-by="D"] { stroke: #6B5B95; }
   #ink path[data-faded] { opacity: .45; }
   #ink path.live { opacity: .95; }
+  .card[data-by="C"] { border-left-color: var(--green); }
+  .card[data-by="C"] .byline { color: var(--green); }
+  .card[data-by="D"] { border-left-color: #6B5B95; }
+  .card[data-by="D"] .byline { color: #6B5B95; }
 
+  [data-local-hidden] { display: none !important; }
   .empty {
     padding: 34px 18px; text-align: center; color: var(--ink-faint);
     border: 1.5px dashed var(--rule-strong); border-radius: 14px; margin-top: 14px;
@@ -226,21 +268,24 @@
   .sugg { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .sugg::-webkit-scrollbar { display: none; }
   .schip {
-    flex-shrink: 0; padding: 7px 12px; border-radius: 999px;
+    flex-shrink: 0; padding: 11px 14px; border-radius: 999px;
     background: var(--card); border: 1px solid var(--rule);
-    font-size: 13.5px; color: var(--ink-soft); font-weight: 600;
+    font-size: 14px; color: var(--ink-soft); font-weight: 600;
   }
+  body:has(details.panel[open]) .sugg { display: none; }
   .schip:active { background: var(--green-soft); }
 
   .panelrow { display: flex; gap: 8px; }
   details.panel { flex: 1; min-width: 0; }
   details.panel summary {
     list-style: none; display: flex; align-items: center; gap: 8px; justify-content: center;
-    min-height: 42px; padding: 0 12px;
+    min-height: 44px; padding: 0 12px;
     border: 1px solid var(--rule); border-radius: 12px;
     background: var(--card); color: var(--ink-soft);
-    font-size: 13.5px; font-weight: 700; cursor: pointer; user-select: none;
+    font-size: 14px; font-weight: 700; cursor: pointer; user-select: none;
   }
+  details.panel summary.trip-pulse { animation: tpulse .5s ease 2; }
+  @keyframes tpulse { 50% { transform: scale(1.08); } }
   details.panel summary::-webkit-details-marker { display: none; }
   details.panel[open] summary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .badge {
@@ -250,8 +295,8 @@
   }
   .badge.on { display: grid; }
   .panelbody {
-    position: fixed; left: 0; right: 0; bottom: 118px; z-index: 19;
-    margin: 0 auto; max-width: 540px;
+    position: fixed; left: 0; right: 0; bottom: calc(var(--dock-h) + 6px); z-index: 19;
+    margin: 0 auto; max-width: 512px;
     max-height: min(46vh, 400px); overflow-y: auto;
     background: var(--card); border: 1px solid var(--rule-strong); border-radius: 16px 16px 0 0;
     box-shadow: var(--shadow); padding: 14px;
@@ -259,13 +304,14 @@
 
   /* chat */
   #chatlog { display: flex; flex-direction: column; gap: 2px; }
-  .msg { max-width: 86%; padding: 8px 12px; border-radius: 14px; font-size: 14.5px; align-self: flex-start;
+  .msg { max-width: 86%; padding: 8px 12px; border-radius: 14px; font-size: 16px; line-height: 1.35; align-self: flex-start;
          background: var(--paper); border: 1px solid var(--rule); margin-top: 6px; }
+  .msg[data-local-mine="1"] .mhead { display: none; }
   .msg[data-by="A"] { border-left: 3px solid var(--acc-a); }
   .msg[data-by="B"] { border-left: 3px solid var(--acc-b); }
   .msg[data-local-mine="1"] { align-self: flex-end; background: var(--green-soft); border-color: transparent; }
-  .msg .mhead { display: flex; gap: 8px; align-items: baseline; font-size: 11px; color: var(--ink-faint); margin-bottom: 2px; }
-  .msg .mby { font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .msg .mhead { display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--ink-faint); margin-bottom: 2px; }
+  .msg .mby { font-weight: 600; }
   .msg[data-by="A"] .mby { color: var(--acc-a); } .msg[data-by="B"] .mby { color: var(--acc-b); }
   .msg .mt { font-family: var(--data); }
   .msg .mtext { overflow-wrap: anywhere; }
@@ -274,13 +320,18 @@
   .msg .reacts span:empty { display: none; }
   .cardref {
     display: inline-flex; align-items: center; gap: 5px; margin-top: 4px;
-    font-size: 12px; font-weight: 700; color: var(--amber);
-    background: var(--amber-soft); border-radius: 999px; padding: 3px 10px;
+    font-size: 13px; font-weight: 700; color: var(--ink-soft);
+    background: var(--amber-soft); border: 1px solid var(--amber);
+    border-radius: 999px; padding: 8px 12px;
   }
   .typingrow { min-height: 20px; font-size: 12.5px; color: var(--ink-faint); font-style: italic; padding: 4px 2px 0; }
   .chatsend { display: flex; gap: 8px; margin-top: 10px; }
   #chatinput { flex: 1; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--rule); border-radius: 999px;
-               background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; }
+               background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; }
+  .pendref { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; font-weight: 700;
+             color: var(--ink-soft); background: var(--amber-soft); border: 1px dashed var(--amber);
+             border-radius: 999px; padding: 6px 12px; }
+  .pendref button { font-weight: 800; color: var(--amber); padding: 0 4px; }
   #chatsendbtn { min-width: 44px; min-height: 44px; border-radius: 50%; background: var(--acc-a); color: #FFFDF8; }
 
   /* trips */
@@ -299,20 +350,29 @@
   .tripitem .tit { flex: 1; color: var(--ink-soft); overflow-wrap: anywhere; }
   .tripitem .tprice { font-family: var(--data); font-size: 12.5px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
   .tripitem .tprice:empty { display: none; }
-  .bring { font-size: 12px; font-weight: 700; color: var(--amber); padding: 6px 10px; border-radius: 999px; background: var(--amber-soft); }
+  .bring { font-size: 12.5px; font-weight: 700; color: var(--amber); padding: 12px 14px; border-radius: 999px; background: var(--amber-soft); }
+  .trip[data-key^="t-loose"]::before { display: none; }
+  .trip[data-key^="t-loose"] .tripdate { font-family: var(--body); font-size: 13px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--amber); }
   #recdel summary { font-size: 13px; color: var(--ink-faint); cursor: pointer; padding: 6px 2px; }
   #trash .tripitem .tit { text-decoration: line-through; }
   .subhead { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); margin: 4px 2px 8px; }
 
   /* snackbar, sheets, dialogs (script-appended → per-viewer by design) */
   .snack {
-    position: fixed; left: 50%; transform: translateX(-50%); bottom: 128px; z-index: 40;
-    display: flex; align-items: center; gap: 14px;
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-h) + 16px); z-index: 40;
+    display: flex; align-items: center; gap: 10px;
     background: var(--ink); color: var(--paper);
-    border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 600;
+    border-radius: 12px; padding: 8px 8px 8px 16px; font-size: 14px; font-weight: 600;
     box-shadow: var(--shadow); max-width: 92vw;
+    pointer-events: none;
+    animation: snackin .18s ease-out;
   }
-  .snack button { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  @keyframes snackin { from { transform: translate(-50%, 10px); opacity: 0; } }
+  .snack button { pointer-events: auto; color: inherit; font-weight: 700; text-decoration: underline;
+                  text-underline-offset: 3px; min-height: 44px; padding: 0 12px; }
+  body.has-bulk .snack { bottom: calc(var(--dock-h) + 104px); }
+  body:has(details.panel[open]) .snack { bottom: calc(var(--dock-h) + 16px + min(46vh, 400px)); }
   .sheetmenu {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
     margin: 0 auto; max-width: 540px;
@@ -326,11 +386,12 @@
           border: 1px solid var(--rule); border-radius: 12px; background: var(--paper);
           font-size: 15px; font-weight: 600; text-align: left; }
   .mbtn.danger { color: var(--danger); border-color: var(--danger-soft); background: var(--danger-soft); }
+  .mbtn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .mrow input { min-height: 46px; padding: 0 14px; border: 1.5px solid var(--rule-strong); border-radius: 10px;
                 background: var(--paper); color: var(--ink); font: inherit; }
   .mrow label { font-size: 12.5px; font-weight: 700; color: var(--ink-faint); letter-spacing: .04em; }
   .catpick { display: flex; flex-wrap: wrap; gap: 6px; }
-  .catpick button { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--rule); font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .catpick button { padding: 11px 13px; border-radius: 999px; border: 1px solid var(--rule); font-size: 13px; font-weight: 600; color: var(--ink-soft); }
   .catpick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .scrim { position: fixed; inset: 0; background: rgba(20,17,12,.35); z-index: 45; }
 
@@ -349,6 +410,19 @@
 
   .ghost { opacity: .65; border-style: dashed; animation: shimmer 1.2s ease infinite; }
   @keyframes shimmer { 0%,100% { opacity: .65; } 50% { opacity: .4; } }
+  .ghostpill {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(var(--dock-h) + 64px); z-index: 30;
+    display: flex; align-items: center; gap: 8px; max-width: 92vw;
+    white-space: nowrap;
+    background: var(--card); border: 1.5px dashed var(--ring); border-radius: 999px;
+    padding: 10px 16px; font-size: 14px; color: var(--ink-soft);
+    box-shadow: var(--shadow);
+  }
+  .ghostpill .gby { flex-shrink: 0; }
+  .ghostpill b { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .outclone { position: fixed; z-index: 35; pointer-events: none; margin: 0;
+    transition: transform .22s cubic-bezier(.3,.7,.3,1), opacity .22s ease; }
 
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
@@ -358,7 +432,7 @@
 <div class="wrap">
   <header>
     <div class="head-top">
-      <h1>The Sheet <span class="wk">· this week</span></h1>
+      <h1>The Sheet</h1>
       <artifact-local><div class="presence" id="presence" aria-label="Who's here"></div></artifact-local>
     </div>
     <div class="toolrow">
@@ -372,79 +446,79 @@
       </button>
       <artifact-local><span class="progress" id="progress" role="status">—</span></artifact-local>
     </div>
-    <artifact-local><p class="coach" id="coach" hidden><b>New:</b> swipe a card left to archive or delete · draw a line through a card to check it off.</p></artifact-local>
+    <artifact-local><p class="coach" id="coach" hidden><b>Tips:</b> swipe a card left to archive or delete · tap the <b>Pen</b>, then draw a line through a card to check it off · keys: <b>/</b> add, <b>space</b> check, <b>e</b> archive, <b>⌘Z</b> undo.</p></artifact-local>
   </header>
 
   <div id="stage">
     <div id="sheet">
       <section class="group" data-cat="produce" data-key="g-produce">
-        <h3 class="glabel"><span class="gname">Produce</span> <artifact-local><span class="gcount"></span></artifact-local></h3>
+        <h2 class="glabel"><span class="gname">Produce</span> <artifact-local><span class="gcount"></span></artifact-local></h2>
         <ul class="cards">
-          <li class="cardwrap" data-key="w1"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
-            <article class="card" data-key="c1" id="c1" tabindex="0" role="button" data-state="open" data-cat="produce" data-by="B" aria-label="Avocados, 3, added by Jordan. Tap to mark in cart.">
-              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <li class="cardwrap" data-key="w1"><span class="acts" aria-hidden="true"><button class="a-check" data-act="check" tabindex="-1">✓ Check</button><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c1" id="c1" tabindex="0" role="group" data-state="open" data-cat="produce" data-by="B" aria-label="Avocados, 3, added by Jordan. Tap to mark in cart.">
+              <button class="tick" data-act="check" tabindex="-1" aria-label="Toggle in cart"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               <span class="cbody"><span class="t">Avocados</span><span class="sub"><span class="qty">3</span><span class="note"></span><span class="byline">Jordan</span></span></span>
               <button class="more" data-act="more" aria-label="More options for Avocados">⋯</button>
             </article></li>
-          <li class="cardwrap" data-key="w2"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
-            <article class="card" data-key="c2" id="c2" tabindex="0" role="button" data-state="open" data-cat="produce" data-by="A" aria-label="Cherry tomatoes, added by Mykal. Tap to mark in cart.">
-              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <li class="cardwrap" data-key="w2"><span class="acts" aria-hidden="true"><button class="a-check" data-act="check" tabindex="-1">✓ Check</button><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c2" id="c2" tabindex="0" role="group" data-state="open" data-cat="produce" data-by="A" aria-label="Cherry tomatoes, added by Mykal. Tap to mark in cart.">
+              <button class="tick" data-act="check" tabindex="-1" aria-label="Toggle in cart"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               <span class="cbody"><span class="t">Cherry tomatoes</span><span class="sub"><span class="qty"></span><span class="note"></span><span class="byline">Mykal</span></span></span>
               <button class="more" data-act="more" aria-label="More options for Cherry tomatoes">⋯</button>
             </article></li>
-          <li class="cardwrap" data-key="w3"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
-            <article class="card" data-key="c3" id="c3" tabindex="0" role="button" data-state="open" data-cat="produce" data-by="A" data-flag="nudge" aria-label="Limes, 4, for tacos, added by Mykal, nudged. Tap to mark in cart.">
-              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <li class="cardwrap" data-key="w3"><span class="acts" aria-hidden="true"><button class="a-check" data-act="check" tabindex="-1">✓ Check</button><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c3" id="c3" tabindex="0" role="group" data-state="open" data-cat="produce" data-by="A" data-flag="nudge" aria-label="Limes, 4, for tacos, added by Mykal, nudged. Tap to mark in cart.">
+              <button class="tick" data-act="check" tabindex="-1" aria-label="Toggle in cart"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               <span class="cbody"><span class="t">Limes</span><span class="sub"><span class="qty">4</span><span class="note">for tacos</span><span class="byline">Mykal</span></span></span>
               <button class="more" data-act="more" aria-label="More options for Limes">⋯</button>
             </article></li>
         </ul>
       </section>
       <section class="group" data-cat="dairy" data-key="g-dairy">
-        <h3 class="glabel"><span class="gname">Dairy</span> <artifact-local><span class="gcount"></span></artifact-local></h3>
+        <h2 class="glabel"><span class="gname">Dairy</span> <artifact-local><span class="gcount"></span></artifact-local></h2>
         <ul class="cards">
-          <li class="cardwrap" data-key="w4"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
-            <article class="card" data-key="c4" id="c4" tabindex="0" role="button" data-state="open" data-cat="dairy" data-by="A" aria-label="Oat milk, 2, added by Mykal. Tap to mark in cart.">
-              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <li class="cardwrap" data-key="w4"><span class="acts" aria-hidden="true"><button class="a-check" data-act="check" tabindex="-1">✓ Check</button><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c4" id="c4" tabindex="0" role="group" data-state="open" data-cat="dairy" data-by="A" aria-label="Oat milk, 2, added by Mykal. Tap to mark in cart.">
+              <button class="tick" data-act="check" tabindex="-1" aria-label="Toggle in cart"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               <span class="cbody"><span class="t">Oat milk</span><span class="sub"><span class="qty">2</span><span class="note"></span><span class="byline">Mykal</span></span></span>
               <button class="more" data-act="more" aria-label="More options for Oat milk">⋯</button>
             </article></li>
-          <li class="cardwrap" data-key="w5"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
-            <article class="card" data-key="c5" id="c5" tabindex="0" role="button" data-state="open" data-cat="dairy" data-by="B" aria-label="Greek yogurt, the good one, added by Jordan. Tap to mark in cart.">
-              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <li class="cardwrap" data-key="w5"><span class="acts" aria-hidden="true"><button class="a-check" data-act="check" tabindex="-1">✓ Check</button><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c5" id="c5" tabindex="0" role="group" data-state="open" data-cat="dairy" data-by="B" aria-label="Greek yogurt, the good one, added by Jordan. Tap to mark in cart.">
+              <button class="tick" data-act="check" tabindex="-1" aria-label="Toggle in cart"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               <span class="cbody"><span class="t">Greek yogurt</span><span class="sub"><span class="qty"></span><span class="note">the good one</span><span class="byline">Jordan</span></span></span>
               <button class="more" data-act="more" aria-label="More options for Greek yogurt">⋯</button>
             </article></li>
         </ul>
       </section>
       <section class="group" data-cat="meat" data-key="g-meat">
-        <h3 class="glabel"><span class="gname">Meat & fish</span> <artifact-local><span class="gcount"></span></artifact-local></h3>
+        <h2 class="glabel"><span class="gname">Meat & fish</span> <artifact-local><span class="gcount"></span></artifact-local></h2>
         <ul class="cards">
-          <li class="cardwrap" data-key="w6"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
-            <article class="card" data-key="c6" id="c6" tabindex="0" role="button" data-state="open" data-cat="meat" data-by="A" aria-label="Chicken thighs, added by Mykal. Tap to mark in cart.">
-              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <li class="cardwrap" data-key="w6"><span class="acts" aria-hidden="true"><button class="a-check" data-act="check" tabindex="-1">✓ Check</button><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c6" id="c6" tabindex="0" role="group" data-state="open" data-cat="meat" data-by="A" aria-label="Chicken thighs, added by Mykal. Tap to mark in cart.">
+              <button class="tick" data-act="check" tabindex="-1" aria-label="Toggle in cart"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               <span class="cbody"><span class="t">Chicken thighs</span><span class="sub"><span class="qty"></span><span class="note"></span><span class="byline">Mykal</span></span></span>
               <button class="more" data-act="more" aria-label="More options for Chicken thighs">⋯</button>
             </article></li>
         </ul>
       </section>
       <section class="group" data-cat="frozen" data-key="g-frozen">
-        <h3 class="glabel"><span class="gname">Frozen</span> <artifact-local><span class="gcount"></span></artifact-local></h3>
+        <h2 class="glabel"><span class="gname">Frozen</span> <artifact-local><span class="gcount"></span></artifact-local></h2>
         <ul class="cards">
-          <li class="cardwrap" data-key="w7"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
-            <article class="card" data-key="c7" id="c7" tabindex="0" role="button" data-state="open" data-cat="frozen" data-by="B" aria-label="Mango chunks, added by Jordan. Tap to mark in cart.">
-              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <li class="cardwrap" data-key="w7"><span class="acts" aria-hidden="true"><button class="a-check" data-act="check" tabindex="-1">✓ Check</button><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c7" id="c7" tabindex="0" role="group" data-state="open" data-cat="frozen" data-by="B" aria-label="Mango chunks, added by Jordan. Tap to mark in cart.">
+              <button class="tick" data-act="check" tabindex="-1" aria-label="Toggle in cart"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               <span class="cbody"><span class="t">Mango chunks</span><span class="sub"><span class="qty"></span><span class="note"></span><span class="byline">Jordan</span></span></span>
               <button class="more" data-act="more" aria-label="More options for Mango chunks">⋯</button>
             </article></li>
         </ul>
       </section>
       <section class="group" data-cat="bakery" data-key="g-bakery">
-        <h3 class="glabel"><span class="gname">Bakery</span> <artifact-local><span class="gcount"></span></artifact-local></h3>
+        <h2 class="glabel"><span class="gname">Bakery</span> <artifact-local><span class="gcount"></span></artifact-local></h2>
         <ul class="cards">
-          <li class="cardwrap" data-key="w8"><span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
-            <article class="card" data-key="c8" id="c8" tabindex="0" role="button" data-state="cart" data-cat="bakery" data-by="B" aria-label="Sourdough, added by Jordan, in cart. Tap to put back.">
-              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <li class="cardwrap" data-key="w8"><span class="acts" aria-hidden="true"><button class="a-check" data-act="check" tabindex="-1">✓ Check</button><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>
+            <article class="card" data-key="c8" id="c8" tabindex="0" role="group" data-state="cart" data-cat="bakery" data-by="B" aria-label="Sourdough, added by Jordan, in cart. Tap to put back.">
+              <button class="tick" data-act="check" tabindex="-1" aria-label="Toggle in cart"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               <span class="cbody"><span class="t">Sourdough</span><span class="sub"><span class="qty"></span><span class="note"></span><span class="byline">Jordan</span></span></span>
               <button class="more" data-act="more" aria-label="More options for Sourdough">⋯</button>
             </article></li>
@@ -474,7 +548,7 @@
         <div class="panelbody">
           <div id="chatlog" aria-live="polite">
             <div class="msg" data-key="m1" data-by="B" data-t="1755710000000"><span class="mhead"><span class="mby">Jordan</span><span class="mt">9:12 AM</span></span><span class="mtext">getting the good yogurt this time 😤</span><span class="reacts"><span data-r="up"></span><span data-r="q"></span><span data-r="yum">😋 1</span></span></div>
-            <div class="msg" data-key="m2" data-by="A" data-t="1755710120000"><span class="mhead"><span class="mby">Mykal</span><span class="mt">9:14 AM</span></span><span class="mtext">obviously. added limes for taco night</span><span class="reacts"><span data-r="up">👍 1</span><span data-r="q"></span><span data-r="yum"></span></span><span class="cardref" data-ref="c3">↳ Limes</span></div>
+            <div class="msg" data-key="m2" data-by="A" data-t="1755710120000"><span class="mhead"><span class="mby">Mykal</span><span class="mt">9:14 AM</span></span><span class="mtext">obviously. added limes for taco night</span><span class="reacts"><span data-r="up">👍 1</span><span data-r="q"></span><span data-r="yum"></span></span><span class="cardref" data-ref="c3" role="button" tabindex="0">↳ Limes</span></div>
           </div>
           <artifact-local><div class="typingrow" id="typingrow" aria-live="polite"></div></artifact-local>
           <artifact-local>
@@ -573,10 +647,21 @@
   function post(path, body) {
     return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
   }
+  function regionHTML(r) {
+    const el = REGIONS[r];
+    if (r !== "sheet") return el.innerHTML;
+    const c = el.cloneNode(true);
+    for (const n of c.querySelectorAll(".pop,.remote-pulse")) n.classList.remove("pop", "remote-pulse");
+    for (const n of c.querySelectorAll("[data-local-zone],[data-local-sel],[data-local-swipe],[data-local-arming],[data-local-hidden]")) {
+      for (const a of ["data-local-zone", "data-local-sel", "data-local-swipe", "data-local-arming", "data-local-hidden"]) n.removeAttribute(a);
+      if (n.style) n.style.transform = "";
+    }
+    return c.innerHTML;
+  }
   function broadcast(regions) {
     if (!TESTBED || applying) return;
     const payload = {};
-    for (const r of regions) if (REGIONS[r]) payload[r] = REGIONS[r].innerHTML;
+    for (const r of regions) if (REGIONS[r]) payload[r] = regionHTML(r);
     docv++;
     stats.commitsSent++;
     post("/commit", { room: ROOM, v: docv, by: me.name, regions: payload });
@@ -590,35 +675,121 @@
     es.onmessage = (ev) => {
       let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.type === "init") {
-        if (m.v > docv) { applying = true; for (const [r, html] of Object.entries(m.regions || {})) if (REGIONS[r]) { REGIONS[r].innerHTML = html; fixupIncoming(r); } applying = false; docv = m.v; }
+        if (m.v > docv) { applyRegions(m.regions || {}, null); docv = m.v; }
         setPresence(m.users || []);
         recount();
       } else if (m.type === "commit") {
         if (m.by === me.name) return;
-        applying = true;
-        for (const [r, html] of Object.entries(m.regions || {})) if (REGIONS[r]) { REGIONS[r].innerHTML = html; fixupIncoming(r); }
-        applying = false;
+        applyRegions(m.regions || {}, m.touch);
         docv = Math.max(docv, m.v);
         stats.commitsApplied++; stats.lastApplyAt = performance.now(); stats.lastApplyRegions = Object.keys(m.regions || {});
-        recount();
-        pulseRemote(m.touch);
       } else if (m.type === "presence") { setPresence(m.users || []); }
       else if (m.type === "eph") { stats.ephemeral++; onEphemeral(m); }
     };
+    window.addEventListener("online", () => offlinePill(false));
+    window.addEventListener("offline", () => offlinePill(true));
+  }
+  let offEl = null;
+  function offlinePill(on) {
+    if (on && !offEl) {
+      offEl = document.createElement("div");
+      offEl.className = "banner"; offEl.textContent = "Offline — changes here won't reach the house until you're back";
+      document.body.appendChild(offEl);
+    } else if (!on && offEl) {
+      offEl.remove(); offEl = null;
+      broadcast(Object.keys(REGIONS));
+      snack("Back online — resent your sheet");
+    }
   }
 
-  /* per-viewer attrs must not leak through the dumb testbed region copy */
-  function fixupIncoming(region) {
-    if (region === "chat") {
-      for (const msg of $$(".msg", REGIONS.chat)) {
-        if (msg.dataset.by === me.id) msg.setAttribute("data-local-mine", "1");
-        else msg.removeAttribute("data-local-mine");
-      }
-      REGIONS.chat.parentElement.scrollTop = REGIONS.chat.parentElement.scrollHeight;
+  /* apply pipeline: defers while a gesture is live, preserves focus/selection/scroll,
+     diffs cards for attribution pulses, and union-merges append-only regions */
+  let pendingApplies = [];
+  function gestureActive() { return !!(pd || stroke); }
+  function flushPending() {
+    if (!pendingApplies.length || gestureActive()) return;
+    const batch = pendingApplies; pendingApplies = [];
+    for (const b of batch) applyRegions(b.regions, b.touch);
+  }
+  function applyRegions(regions, touch) {
+    if (gestureActive()) { pendingApplies.push({ regions, touch }); return; }
+    applying = true;
+    for (const [r, html] of Object.entries(regions || {})) {
+      if (!REGIONS[r]) continue;
+      if (r === "sheet") applySheet(html);
+      else if (r === "chat") applyChat(html);
+      else if (r === "ink") applyInk(html);
+      else if (r === "trips") applyTrips(html);
+      else REGIONS[r].innerHTML = html;
     }
-    if (region === "sheet") {
-      for (const c of $$("[data-local-sel]", REGIONS.sheet)) c.removeAttribute("data-local-sel");
-      for (const c of $$("[data-local-swipe]", REGIONS.sheet)) { c.removeAttribute("data-local-swipe"); c.style.transform = ""; }
+    applying = false;
+    recount();
+    pulseRemote(touch);
+  }
+  function applySheet(html) {
+    const el = REGIONS.sheet;
+    const before = new Map();
+    for (const c of $$(".card", el)) before.set(c.dataset.key, c.dataset.state + "|" + (c.dataset.flag || "") + "|" + $(".t", c).textContent);
+    const focusedKey = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("card") ? document.activeElement.dataset.key : null;
+    const selKeys = selCards().map((c) => c.dataset.key);
+    const anchor = $$(".card", el).find((c) => c.getBoundingClientRect().bottom > 140);
+    const anchorKey = anchor && anchor.dataset.key, anchorTop = anchor && anchor.getBoundingClientRect().top;
+    el.innerHTML = html;
+    for (const c of $$("[data-local-sel],[data-local-swipe],[data-local-arming]", el)) {
+      c.removeAttribute("data-local-sel"); c.removeAttribute("data-local-swipe"); c.removeAttribute("data-local-arming"); c.style.transform = "";
+    }
+    for (const w of $$("[data-local-zone]", el)) w.removeAttribute("data-local-zone");
+    for (const c of $$(".card.pop,.card.remote-pulse", el)) c.classList.remove("pop", "remote-pulse");
+    for (const k of selKeys) { const c = $('[data-key="' + k + '"]', el); if (c) c.dataset.localSel = "1"; }
+    updateBulk();
+    for (const c of $$(".card", el)) {
+      const now = c.dataset.state + "|" + (c.dataset.flag || "") + "|" + $(".t", c).textContent;
+      if (before.get(c.dataset.key) !== now) { c.classList.add("remote-pulse"); setTimeout(() => c.classList.remove("remote-pulse"), 1300); }
+    }
+    if (menuKey && !$('[data-key="' + menuKey + '"]', el)) { closeMenu(); snack("That card was deleted on the other side"); }
+    if (focusedKey) { const c = $('[data-key="' + focusedKey + '"]', el); if (c) c.focus({ preventScroll: true }); }
+    if (anchorKey) {
+      const a = $('[data-key="' + anchorKey + '"]', el);
+      if (a) { const d = a.getBoundingClientRect().top - anchorTop; if (d) window.scrollBy(0, d); }
+    }
+  }
+  const seenStoreMsg = new Set();
+  function applyChat(html) {
+    const log = REGIONS.chat, box = log.parentElement;
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+    const tpl = document.createElement("div"); tpl.innerHTML = html;
+    const merged = new Map($$(".msg", tpl).map((n) => [n.dataset.key, n]));
+    for (const mine2 of $$(".msg", log)) if (!merged.has(mine2.dataset.key)) merged.set(mine2.dataset.key, mine2);
+    const ordered = [...merged.values()].sort((a2, b2) => (+a2.dataset.t || 0) - (+b2.dataset.t || 0));
+    log.replaceChildren(...ordered);
+    for (const msg of $$(".msg", log)) {
+      if (msg.dataset.by === me.id) msg.setAttribute("data-local-mine", "1");
+      else msg.removeAttribute("data-local-mine");
+    }
+    if (nearBottom) box.scrollTop = box.scrollHeight;
+    const last = ordered[ordered.length - 1];
+    if (document.body.dataset.localMode === "store" && last && last.dataset.by !== me.id && !seenStoreMsg.has(last.dataset.key)) {
+      seenStoreMsg.add(last.dataset.key);
+      snack("💬 " + $(".mby", last).textContent + ": " + $(".mtext", last).textContent.slice(0, 60));
+    }
+  }
+  function applyInk(html) {
+    const keepMine = $$("path[data-key]", ink);
+    ink.innerHTML = html;
+    const have = new Set($$("path[data-key]", ink).map((p) => p.dataset.key));
+    for (const p of keepMine) if (!have.has(p.dataset.key)) ink.appendChild(p);
+  }
+  function applyTrips(html) {
+    const el = REGIONS.trips;
+    const beforeKeys = new Set($$(".trip", el).map((t) => t.dataset.key));
+    el.innerHTML = html;
+    for (const t of $$(".trip", el)) {
+      if (!beforeKeys.has(t.dataset.key) && !t.dataset.key.startsWith("t-loose") && beforeKeys.size) {
+        const total = $(".triptotal", t).textContent;
+        snack("Trip closed by your partner" + (total ? " · " + total : ""));
+        const s = $("#tripspanel > summary");
+        if (s) { s.classList.add("trip-pulse"); setTimeout(() => s.classList.remove("trip-pulse"), 1100); }
+      }
     }
   }
 
@@ -636,17 +807,18 @@
   function onEphemeral(m) {
     if (m.by === me.name) return;
     if (m.kind === "ghost") {
-      let host = $("#emptyhost");
       let g = ghosts[m.by];
-      if (!m.text) { if (g) { g.remove(); delete ghosts[m.by]; } return; }
+      if (!m.text) { if (g) { clearTimeout(g._ttl); g.remove(); delete ghosts[m.by]; } return; }
       if (!g) {
         g = document.createElement("div");
-        g.className = "card ghost"; g.style.marginTop = "10px";
-        g.innerHTML = '<span class="tick"></span><span class="cbody"><span class="t"></span><span class="sub"><span class="byline"></span></span></span><span></span>';
-        ghosts[m.by] = g; host.appendChild(g);
+        g.className = "ghostpill";
+        g.innerHTML = '<span class="gby"></span><b class="gt"></b>';
+        ghosts[m.by] = g; document.body.appendChild(g);
       }
-      $(".t", g).textContent = m.text;
-      $(".byline", g).textContent = m.by + " is adding…";
+      $(".gby", g).textContent = "✍︎ " + m.by + " is adding";
+      $(".gt", g).textContent = "“" + m.text + "” → " + (CATNAME[guessCat(m.text)] || "Other");
+      clearTimeout(g._ttl);
+      g._ttl = setTimeout(() => { g.remove(); delete ghosts[m.by]; }, 2400);
     }
     if (m.kind === "typing") {
       const row = $("#typingrow");
@@ -712,7 +884,7 @@
     if (g) return $(".cards", g);
     g = document.createElement("section");
     g.className = "group"; g.dataset.cat = cat; g.dataset.key = "g-" + cat;
-    g.innerHTML = '<h3 class="glabel"><span class="gname">' + (CATNAME[cat] || "Other") + '</span> <artifact-local><span class="gcount"></span></artifact-local></h3><ul class="cards"></ul>';
+    g.innerHTML = '<h2 class="glabel"><span class="gname">' + (CATNAME[cat] || "Other") + '</span> <artifact-local><span class="gcount"></span></artifact-local></h2><ul class="cards"></ul>';
     const order = CATS.map(c => c[0]);
     const idx = order.indexOf(cat);
     let before = null;
@@ -723,20 +895,38 @@
   function makeCard(o) {
     const li = document.createElement("li");
     li.className = "cardwrap"; li.dataset.key = "w-" + o.key;
-    li.innerHTML = '<span class="acts" aria-hidden="true"><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>' +
-      '<article class="card" data-key="' + o.key + '" id="' + o.key + '" tabindex="0" role="button" data-state="' + (o.state || "open") + '" data-cat="' + o.cat + '" data-by="' + o.by + '">' +
-      '<span class="tick" aria-hidden="true">' + CHECKSVG + "</span>" +
+    li.innerHTML = '<span class="acts" aria-hidden="true"><button class="a-check" data-act="check" tabindex="-1">✓ Check</button><button class="a-archive" data-act="archive" tabindex="-1">Archive</button><button class="a-delete" data-act="delete" tabindex="-1">Delete</button></span>' +
+      '<article class="card" data-key="' + o.key + '" id="' + o.key + '" tabindex="0" role="group" data-state="' + (o.state || "open") + '" data-cat="' + o.cat + '" data-by="' + o.by + '"' + (o.flag ? ' data-flag="' + o.flag + '"' : "") + '>' +
+      '<button class="tick" data-act="check" tabindex="-1" aria-label="Toggle in cart">' + CHECKSVG + "</button>" +
       '<span class="cbody"><span class="t"></span><span class="sub"><span class="qty"></span><span class="note"></span><span class="byline"></span></span></span>' +
       '<button class="more" data-act="more">⋯</button></article>';
     const card = $(".card", li);
     $(".t", card).textContent = o.title;
     $(".qty", card).textContent = o.qty || "";
     $(".note", card).textContent = o.note || "";
-    $(".byline", card).textContent = PEOPLE[o.by] ? PEOPLE[o.by].name : o.by;
+    $(".byline", card).textContent = o.byName || (PEOPLE[o.by] ? PEOPLE[o.by].name : o.by);
     $(".more", card).setAttribute("aria-label", "More options for " + o.title);
+    card.addEventListener("animationend", () => card.classList.remove("pop"), { once: true });
     relabel(card);
     return li;
   }
+  /* live-doc-safe exit motion: the real node is removed synchronously in the gesture
+     handler; a local clone (script-appended to body = per-viewer) plays the exit. */
+  function animateOut(card, delay) {
+    try {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const r = card.getBoundingClientRect();
+      if (r.height === 0) return;
+      const c = card.cloneNode(true);
+      c.className = "card outclone";
+      c.style.left = r.left + "px"; c.style.top = r.top + "px";
+      c.style.width = r.width + "px"; c.style.height = r.height + "px";
+      document.body.appendChild(c);
+      setTimeout(() => { c.style.transform = "translateX(-110%)"; c.style.opacity = "0"; }, 15 + (delay || 0));
+      setTimeout(() => c.remove(), 320 + (delay || 0));
+    } catch (e) {}
+  }
+  const SMOOTH = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
   function parseAdd(text) {
     let qty = "", t = text.trim();
     const m = t.match(/^(\d+)\s+(.+)$/);
@@ -753,7 +943,7 @@
     const cart = cards.filter(c => c.dataset.state === "cart").length;
     for (const g of $$(".group", sheet)) {
       const n = $$(".card", g).length, k = $$('.card[data-state="cart"]', g).length;
-      const el = $(".gcount", g); if (el) el.textContent = k ? k + "/" + n : String(n);
+      const el = $(".gcount", g); if (el) el.textContent = k + "/" + n;
     }
     const p = $("#progress");
     if (p) p.textContent = cards.length ? cart + " of " + cards.length + " in cart" : "sheet is clean";
@@ -769,13 +959,21 @@
     sizeInk();
   }
   function sizeInk() {
-    ink.style.height = sheet.offsetHeight + "px";
+    const h = Math.max(sheet.offsetHeight, stage.offsetHeight, 280);
+    ink.style.height = h + "px";
     ink.setAttribute("width", stage.offsetWidth);
-    ink.setAttribute("height", sheet.offsetHeight);
+    ink.setAttribute("height", h);
   }
 
-  /* ── snackbar & undo ───────────────────────────── */
+  /* ── snackbar & undo stack ─────────────────────── */
   let snackEl = null, snackTimer = null;
+  const undoStack = [];
+  const items = (n) => n + " item" + (n === 1 ? "" : "s");
+  function popUndo() {
+    const u = undoStack.pop();
+    if (u) { u.fn(); if (snackEl) { snackEl.remove(); snackEl = null; } }
+    return !!u;
+  }
   function snack(text, undoFn) {
     if (snackEl) snackEl.remove();
     clearTimeout(snackTimer);
@@ -783,18 +981,36 @@
     s.className = "snack"; s.setAttribute("role", "status");
     const span = document.createElement("span"); span.textContent = text; s.appendChild(span);
     if (undoFn) {
+      undoStack.push({ fn: undoFn });
+      if (undoStack.length > 12) undoStack.shift();
       const b = document.createElement("button"); b.textContent = "Undo";
-      b.onclick = () => { undoFn(); s.remove(); snackEl = null; };
+      const mine2 = undoStack[undoStack.length - 1];
+      b.onclick = () => { const i = undoStack.indexOf(mine2); if (i > -1) { undoStack.splice(i, 1); mine2.fn(); } s.remove(); snackEl = null; };
       s.appendChild(b);
     }
+    const arm = () => { snackTimer = setTimeout(() => { s.remove(); if (snackEl === s) snackEl = null; }, 6000); };
+    s.addEventListener("pointerenter", () => clearTimeout(snackTimer));
+    s.addEventListener("focusin", () => clearTimeout(snackTimer));
+    s.addEventListener("pointerleave", arm);
+    s.addEventListener("focusout", arm);
     document.body.appendChild(s); snackEl = s;
-    snackTimer = setTimeout(() => { s.remove(); snackEl = null; }, 6000);
+    arm();
   }
 
   /* ── core actions (every mutation runs in a gesture handler) ── */
   function addCard(title, opts) {
     const o = Object.assign({ key: uid(), cat: guessCat(title), by: me.id, state: "open" }, parseAdd(title), opts || {});
     if (!o.title) return null;
+    const dupe = $$('.card[data-state="open"]', sheet).find((c) => $(".t", c).textContent.trim().toLowerCase() === o.title.trim().toLowerCase());
+    if (dupe) {
+      const cur = parseInt($(".qty", dupe).textContent, 10) || 1;
+      const inc = parseInt(o.qty, 10) || 1;
+      $(".qty", dupe).textContent = String(cur + inc);
+      relabel(dupe); recount(); broadcast(["sheet"]);
+      dupe.classList.add("remote-pulse"); setTimeout(() => dupe.classList.remove("remote-pulse"), 1300);
+      snack("“" + o.title + "” is already on the sheet — now ×" + (cur + inc));
+      return dupe;
+    }
     const list = groupFor(o.cat);
     const li = makeCard(o);
     list.appendChild(li);
@@ -808,44 +1024,69 @@
     if (to === "cart" && card.dataset.flag) card.removeAttribute("data-flag");
     relabel(card); recount();
     broadcast(["sheet"]);
-    if (TESTBED) ephemeral("touch", {}) ; /* keep-alive noop */
+    return to;
+  }
+  /* trash & trip rows carry the full card so restores keep identity */
+  function stashRow(card, act) {
+    const row = document.createElement("li");
+    row.className = "tripitem";
+    row.dataset.key = (act === "restore" ? "d-" : "a-") + card.dataset.key + "-" + Date.now().toString(36);
+    row.dataset.cat = card.dataset.cat;
+    row.dataset.qty = $(".qty", card).textContent;
+    row.dataset.note = $(".note", card).textContent;
+    row.dataset.by = card.dataset.by;
+    row.dataset.byname = $(".byline", card).textContent;
+    if (card.dataset.flag) row.dataset.flag = card.dataset.flag;
+    row.innerHTML = '<span class="tit"></span><span class="tprice"></span><button class="bring" data-act="' + act + '">' + (act === "restore" ? "restore" : "bring back") + "</button>";
+    $(".tit", row).textContent = $(".t", card).textContent;
+    return row;
   }
   function deleteCard(card, opts) {
     const wrap = card.closest(".cardwrap");
     const title = $(".t", card).textContent;
-    const row = document.createElement("li");
-    row.className = "tripitem"; row.dataset.key = "d-" + card.dataset.key; row.dataset.cat = card.dataset.cat;
-    row.innerHTML = '<span class="tit"></span><span class="tprice"></span><button class="bring" data-act="restore">restore</button>';
-    $(".tit", row).textContent = title;
+    const row = stashRow(card, "restore");
     const trash = $("#trash");
     trash.insertBefore(row, trash.firstChild);
-    while ($$(".tripitem", trash).length > 40) trash.lastElementChild.remove();
+    let purged = 0;
+    while ($$(".tripitem", trash).length > 40) { trash.lastElementChild.remove(); purged++; }
     const parent = wrap.parentElement, next = wrap.nextElementSibling;
+    animateOut(card);
     wrap.remove(); cleanupGroups(); recount();
     broadcast(["sheet", "trash"]);
-    if (!(opts && opts.silent)) snack("Deleted " + title, () => {
+    const where = " — it's in Trips › Recently deleted" + (purged ? " (" + purged + " oldest removed for space)" : "");
+    const undo = () => {
       (parent.isConnected ? parent : groupFor(card.dataset.cat)).insertBefore(wrap, next && next.isConnected ? next : null);
       row.remove(); recount(); broadcast(["sheet", "trash"]);
-    });
+    };
+    if (opts && opts.silent) return { undo, row };
+    snack("Deleted " + title + where, undo);
+  }
+  function looseTrip() {
+    const date = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    const key = "t-loose-" + date.replace(/\W+/g, "");
+    let trip = $('#trips .trip[data-key="' + key + '"]');
+    if (!trip) trip = makeTrip(key, "Saved for later · " + date, "");
+    return trip;
   }
   function archiveCard(card, opts) {
     const wrap = card.closest(".cardwrap");
     const title = $(".t", card).textContent;
-    let trip = $('#trips .trip[data-key="t-loose"]');
-    if (!trip) trip = makeTrip("t-loose", "Set aside", "");
-    const row = document.createElement("li");
-    row.className = "tripitem"; row.dataset.key = "a-" + card.dataset.key; row.dataset.cat = card.dataset.cat;
-    row.innerHTML = '<span class="tit"></span><span class="tprice"></span><button class="bring" data-act="bring">bring back</button>';
-    $(".tit", row).textContent = title;
+    const trip = looseTrip();
+    const row = stashRow(card, "bring");
     $(".tripitems", trip).appendChild(row);
+    $(".tripmeta", trip).textContent = items($$(".tripitem", trip).length);
     const parent = wrap.parentElement, next = wrap.nextElementSibling;
+    animateOut(card);
     wrap.remove(); cleanupGroups(); recount();
     broadcast(["sheet", "trips"]);
-    if (!(opts && opts.silent)) snack("Archived " + title, () => {
+    const undo = () => {
       (parent.isConnected ? parent : groupFor(card.dataset.cat)).insertBefore(wrap, next && next.isConnected ? next : null);
       row.remove(); if (!$(".tripitem", trip)) trip.remove();
+      else $(".tripmeta", trip).textContent = items($$(".tripitem", trip).length);
       recount(); broadcast(["sheet", "trips"]);
-    });
+    };
+    if (opts && opts.silent) return { undo, row };
+    snack("Saved " + title + " for later — it's in Trips", undo);
   }
   function makeTrip(key, date, totalCents) {
     const t = document.createElement("section");
@@ -864,20 +1105,22 @@
     const carted = $$('.card[data-state="cart"]', sheet);
     body.innerHTML = '<p class="subhead">Close out this run</p>' +
       '<div class="mrow">' +
-      '<button class="mbtn" id="ft-plain">Archive ' + carted.length + " checked item" + (carted.length > 1 ? "s" : "") + " as a trip</button>" +
-      '<button class="mbtn" id="ft-receipt">Match a receipt first — attach prices & split</button>' +
-      '<label for="ft-paste">Receipt lines (item  price)</label>' +
+      '<label for="ft-paste" id="ft-label" hidden>Sample prices — replace with your real receipt (item, then price)</label>' +
       '<input id="ft-paste" type="text" placeholder="e.g.  sourdough 6.49, oat milk 4.99" hidden>' +
+      '<button class="mbtn" id="ft-receipt">Match a receipt — attach prices' + "</button>" +
+      '<button class="mbtn primary" id="ft-plain">Close trip · ' + items(carted.length) + "</button>" +
       "</div>";
-    $("#ft-plain").onclick = () => finishTrip(null);
+    $("#ft-plain").onclick = () => finishTrip($("#ft-paste").hidden ? null : $("#ft-paste").value);
     $("#ft-receipt").onclick = () => {
       const inp = $("#ft-paste");
       if (inp.hidden) {
+        $("#ft-label").hidden = false;
         inp.hidden = false;
         inp.value = carted.map(c => $(".t", c).textContent.toLowerCase() + " " + (2 + Math.round(Math.random() * 800) / 100).toFixed(2)).join(", ");
-        inp.focus();
-        $("#ft-receipt").textContent = "Looks right — match & close the trip";
-      } else finishTrip(inp.value);
+        inp.focus(); inp.select();
+        $("#ft-receipt").hidden = true;
+        $("#ft-plain").textContent = "Match & close trip · " + items(carted.length);
+      }
     };
   }
   function finishTrip(receiptText) {
@@ -901,56 +1144,80 @@
       }
     }
     const trip = makeTrip(key, date, total ? String(total) : "");
-    $(".tripmeta", trip).textContent = carted.length + " item" + (carted.length > 1 ? "s" : "");
+    $(".tripmeta", trip).textContent = items(carted.length);
+    const people = new Set(carted.map(c => c.dataset.by));
     if (total) {
       $(".triptotal", trip).textContent = money(total);
-      $(".tripsplit", trip).textContent = "split · " + money(Math.round(total / 2)) + " each";
+      if (people.size > 1 || $$("#presence .pdot").length > 1) $(".tripsplit", trip).textContent = "split · " + money(Math.round(total / 2)) + " each";
     }
     const itemsUl = $(".tripitems", trip);
     const undoPayload = [];
+    let stag = 0;
     for (const c of carted) {
       const wrap = c.closest(".cardwrap");
       undoPayload.push({ wrap, parent: wrap.parentElement, next: wrap.nextElementSibling });
-      const row = document.createElement("li");
-      row.className = "tripitem"; row.dataset.key = key + "-" + c.dataset.key; row.dataset.cat = c.dataset.cat;
-      row.innerHTML = '<span class="tit"></span><span class="tprice"></span><button class="bring" data-act="bring">bring back</button>';
-      $(".tit", row).textContent = $(".t", c).textContent;
+      const row = stashRow(c, "bring");
+      row.dataset.key = key + "-" + c.dataset.key;
       if (prices[c.dataset.key]) $(".tprice", row).textContent = money(prices[c.dataset.key]);
       itemsUl.appendChild(row);
+      animateOut(c, stag); stag += 40;
       wrap.remove();
     }
     cleanupGroups(); recount();
     $("#finishwrap").open = false;
-    $("#tripspanel").open = true;
+    const ts = $("#tripspanel > summary");
+    if (ts) { ts.classList.add("trip-pulse"); setTimeout(() => ts.classList.remove("trip-pulse"), 1100); }
     broadcast(["sheet", "trips"]);
-    snack("Trip closed — " + carted.length + " item" + (carted.length > 1 ? "s" : "") + (total ? " · " + money(total) + (matched < carted.length ? " (" + matched + " matched)" : "") : ""), () => {
+    snack("Trip closed · " + items(carted.length) + (total ? " · " + money(total) : "") + (receiptText && matched < carted.length ? " · " + matched + " matched" : "") + " — it's in Trips", () => {
       for (const u of undoPayload) (u.parent.isConnected ? u.parent : groupFor($(".card", u.wrap).dataset.cat)).insertBefore(u.wrap, u.next && u.next.isConnected ? u.next : null);
       trip.remove(); recount(); broadcast(["sheet", "trips"]);
     });
   }
 
   /* ── more menu / edit sheet ────────────────────── */
-  let menuEl = null, scrimEl = null;
-  function closeMenu() { if (menuEl) menuEl.remove(); if (scrimEl) scrimEl.remove(); menuEl = scrimEl = null; }
-  function openMenu(card) {
+  let menuEl = null, scrimEl = null, menuKey = null, menuTrigger = null;
+  function closeMenu() {
+    if (menuEl) menuEl.remove(); if (scrimEl) scrimEl.remove();
+    menuEl = scrimEl = null; menuKey = null;
+    if (menuTrigger && menuTrigger.isConnected) menuTrigger.focus({ preventScroll: true });
+    menuTrigger = null;
+  }
+  function dialogKeys(el) {
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); closeMenu(); return; }
+      if (e.key !== "Tab") return;
+      const f = $$("button, input, [tabindex='0']", el).filter((x) => !x.disabled);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+  function liveCard() { return menuKey ? $('[data-key="' + menuKey + '"]', sheet) : null; }
+  function openMenu(card, trigger) {
     closeMenu();
+    menuKey = card.dataset.key;
+    menuTrigger = trigger || null;
     const title = $(".t", card).textContent;
     scrimEl = document.createElement("div"); scrimEl.className = "scrim"; scrimEl.onclick = closeMenu;
-    menuEl = document.createElement("div"); menuEl.className = "sheetmenu"; menuEl.setAttribute("role", "dialog"); menuEl.setAttribute("aria-label", "Options for " + title);
+    menuEl = document.createElement("div"); menuEl.className = "sheetmenu"; menuEl.setAttribute("role", "dialog"); menuEl.setAttribute("aria-modal", "true"); menuEl.setAttribute("aria-label", "Options for " + title);
     menuEl.innerHTML = "<h2></h2>" +
       '<div class="mrow">' +
       '<label for="ed-t">Item</label><input id="ed-t" type="text">' +
       '<label for="ed-q">Quantity / note</label><input id="ed-q" type="text" placeholder="e.g. 2 · the good one">' +
       '<label>Aisle</label><div class="catpick" id="ed-cat"></div>' +
-      '<button class="mbtn" id="ed-save">Save changes</button>' +
+      '<button class="mbtn primary" id="ed-save">Save changes</button>' +
       '<button class="mbtn" id="ed-ask">Ask about it in chat</button>' +
-      '<button class="mbtn" id="ed-archive">Archive — keep for later</button>' +
+      '<button class="mbtn" id="ed-nudge">Nudge — make it pulse for everyone</button>' +
+      '<button class="mbtn" id="ed-archive">Save for later</button>' +
       '<button class="mbtn danger" id="ed-delete">Delete from the sheet</button>' +
       "</div>";
     $("h2", menuEl).textContent = title;
     document.body.appendChild(scrimEl); document.body.appendChild(menuEl);
+    dialogKeys(menuEl);
     $("#ed-t", menuEl).value = title;
     $("#ed-q", menuEl).value = [$(".qty", card).textContent, $(".note", card).textContent].filter(Boolean).join(" · ");
+    $("#ed-t", menuEl).focus();
     const cp = $("#ed-cat", menuEl);
     for (const [k, n] of CATS) {
       const b = document.createElement("button");
@@ -959,24 +1226,39 @@
       b.onclick = () => { $$("button", cp).forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); };
       cp.appendChild(b);
     }
+    const gone = () => { closeMenu(); snack("That card was deleted on the other side — nothing saved"); };
     $("#ed-save", menuEl).onclick = () => {
+      const c = liveCard(); if (!c) return gone();
       const nt = $("#ed-t", menuEl).value.trim() || title;
       const nq = $("#ed-q", menuEl).value.trim();
       const ncat = $('[aria-pressed="true"]', cp).dataset.cat;
-      $(".t", card).textContent = nt;
+      $(".t", c).textContent = nt;
       const parts = nq.split("·").map(s => s.trim());
-      $(".qty", card).textContent = /^\d+$/.test(parts[0] || "") ? parts[0] : "";
-      $(".note", card).textContent = /^\d+$/.test(parts[0] || "") ? parts.slice(1).join(" · ") : nq;
-      if (ncat !== card.dataset.cat) {
-        card.dataset.cat = ncat;
-        groupFor(ncat).appendChild(card.closest(".cardwrap"));
+      $(".qty", c).textContent = /^\d+$/.test(parts[0] || "") ? parts[0] : "";
+      $(".note", c).textContent = /^\d+$/.test(parts[0] || "") ? parts.slice(1).join(" · ") : nq;
+      if (ncat !== c.dataset.cat) {
+        c.dataset.cat = ncat;
+        groupFor(ncat).appendChild(c.closest(".cardwrap"));
         cleanupGroups();
       }
-      relabel(card); recount(); broadcast(["sheet"]); closeMenu();
+      relabel(c); recount(); broadcast(["sheet"]); closeMenu();
     };
-    $("#ed-ask", menuEl).onclick = () => { closeMenu(); $("#chatpanel").open = true; sendChat("about “" + title + "” —", card.dataset.key); $("#chatinput").focus(); };
-    $("#ed-archive", menuEl).onclick = () => { closeMenu(); archiveCard(card); };
-    $("#ed-delete", menuEl).onclick = () => { closeMenu(); deleteCard(card); };
+    $("#ed-ask", menuEl).onclick = () => {
+      const c = liveCard(); if (!c) return gone();
+      closeMenu(); $("#chatpanel").open = true; setPendingRef(c.dataset.key); $("#chatinput").focus();
+    };
+    $("#ed-nudge", menuEl).onclick = () => {
+      const c = liveCard(); if (!c) return gone();
+      closeMenu(); nudgeCard(c);
+    };
+    $("#ed-archive", menuEl).onclick = () => { const c = liveCard(); if (!c) return gone(); closeMenu(); archiveCard(c); };
+    $("#ed-delete", menuEl).onclick = () => { const c = liveCard(); if (!c) return gone(); closeMenu(); deleteCard(c); };
+  }
+  function nudgeCard(c) {
+    const on = c.dataset.flag !== "nudge";
+    if (on) c.dataset.flag = "nudge"; else c.removeAttribute("data-flag");
+    relabel(c); broadcast(["sheet"]);
+    snack(on ? "Nudged " + $(".t", c).textContent + " — it pulses on everyone's sheet until it's checked" : "Nudge removed from " + $(".t", c).textContent);
   }
 
   /* ── selection mode & bulk bar ─────────────────── */
@@ -985,24 +1267,25 @@
   function clearSel() { selCards().forEach(c => c.removeAttribute("data-local-sel")); updateBulk(); }
   function updateBulk() {
     const n = selCards().length;
+    document.body.classList.toggle("has-bulk", n > 0);
     if (!n) { if (bulkEl) bulkEl.remove(); bulkEl = null; return; }
     if (!bulkEl) {
       bulkEl = document.createElement("div");
       bulkEl.className = "bulkbar"; bulkEl.setAttribute("role", "toolbar"); bulkEl.setAttribute("aria-label", "Bulk actions");
-      bulkEl.innerHTML = '<button data-bb="check"></button><button data-bb="archive">Archive</button><button data-bb="delete" class="bb-delete">Delete</button><button data-bb="cancel">Done</button>';
+      bulkEl.innerHTML = '<button data-bb="check"></button><button data-bb="archive">Save for later</button><button data-bb="delete" class="bb-delete">Delete</button><button data-bb="cancel">Done</button>';
       document.body.appendChild(bulkEl);
       bulkEl.onclick = (e) => {
         const b = e.target.closest("[data-bb]"); if (!b) return;
         const cards = selCards();
         if (b.dataset.bb === "cancel") return clearSel();
         if (b.dataset.bb === "check") { cards.forEach(c => toggleCart(c)); clearSel(); return; }
-        if (b.dataset.bb === "archive") {
-          cards.forEach(c => archiveCard(c, { silent: true })); clearSel();
-          snack("Archived " + cards.length + " items"); return;
-        }
-        if (b.dataset.bb === "delete") {
-          cards.forEach(c => deleteCard(c, { silent: true })); clearSel();
-          snack("Deleted " + cards.length + " items — they're in Recently deleted"); return;
+        if (b.dataset.bb === "archive" || b.dataset.bb === "delete") {
+          const del = b.dataset.bb === "delete";
+          const undos = cards.map(c => (del ? deleteCard : archiveCard)(c, { silent: true }));
+          clearSel();
+          snack((del ? "Deleted " : "Saved ") + items(cards.length) + (del ? " — in Trips › Recently deleted" : " for later — in Trips"),
+            () => { undos.reverse().forEach(u => u && u.undo()); });
+          return;
         }
       };
     }
@@ -1010,86 +1293,142 @@
   }
 
   /* ── pointer: tap / swipe / long-press on cards ── */
-  let pd = null;
+  let pd = null, suppressClick = false;
+  function swipeZone(dx) {
+    if (dx > 60) return "check";
+    if (dx < -140) return "delete";
+    if (dx < -70) return "archive";
+    return "";
+  }
+  function softClamp(dx) {
+    if (dx > 90) return 90 + (dx - 90) * 0.45;
+    if (dx < -176) return -176 + (dx + 176) * 0.45;
+    return dx;
+  }
   document.addEventListener("pointerdown", (e) => {
     if (document.body.dataset.localTool === "pen") return;
     const card = e.target.closest(".card");
-    if (!card || e.target.closest("button")) return;
-    pd = { card, x: e.clientX, y: e.clientY, t: Date.now(), moved: false, long: false };
+    if (!card) return;
+    const onBtn = e.target.closest("button");
+    if (onBtn && !onBtn.classList.contains("more")) return;
+    pd = { card, x: e.clientX, y: e.clientY, t: Date.now(), moved: false, long: false, fromMore: !!onBtn };
     pd.timer = setTimeout(() => {
-      if (pd && !pd.moved) {
+      if (pd && !pd.moved && !pd.fromMore) {
         pd.long = true;
-        card.dataset.localSel = card.dataset.localSel === "1" ? "" : "1";
-        if (card.dataset.localSel !== "1") card.removeAttribute("data-local-sel");
+        pd.card.removeAttribute("data-local-arming");
+        pd.card.dataset.localSel = pd.card.dataset.localSel === "1" ? "" : "1";
+        if (pd.card.dataset.localSel !== "1") pd.card.removeAttribute("data-local-sel");
         updateBulk();
         if (navigator.vibrate) navigator.vibrate(8);
       }
     }, 480);
+    if (!pd.fromMore) pd.armTimer = setTimeout(() => { if (pd && !pd.moved) pd.card.dataset.localArming = "1"; }, 180);
   });
   document.addEventListener("pointermove", (e) => {
     if (!pd) return;
     const dx = e.clientX - pd.x, dy = e.clientY - pd.y;
     if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      pd.moved = true; clearTimeout(pd.timer);
+      pd.moved = true; clearTimeout(pd.timer); clearTimeout(pd.armTimer);
+      pd.card.removeAttribute("data-local-arming");
       pd.card.setAttribute("data-local-swipe", "1");
-      pd.card.style.transform = "translateX(" + Math.max(-176, Math.min(90, dx)) + "px)";
+      const eff = softClamp(dx);
+      pd.card.style.transform = "translateX(" + eff + "px)";
       pd.dx = dx;
+      const wrap = pd.card.closest(".cardwrap");
+      const z = swipeZone(dx);
+      if (wrap.dataset.localZone !== z) {
+        if (z) { wrap.dataset.localZone = z; if (navigator.vibrate) navigator.vibrate(4); }
+        else wrap.removeAttribute("data-local-zone");
+      }
       e.preventDefault();
-    } else if (Math.abs(dy) > 10) { clearTimeout(pd.timer); }
+    } else if (Math.abs(dy) > 10) { clearTimeout(pd.timer); clearTimeout(pd.armTimer); pd.card.removeAttribute("data-local-arming"); }
   }, { passive: false });
-  document.addEventListener("pointerup", (e) => {
+  document.addEventListener("pointerup", () => {
     if (!pd) return;
-    clearTimeout(pd.timer);
-    const { card, moved, long, dx = 0 } = pd; pd = null;
-    card.style.transform = ""; card.removeAttribute("data-local-swipe");
+    clearTimeout(pd.timer); clearTimeout(pd.armTimer);
+    const { card, moved, long, dx = 0, fromMore } = pd; pd = null;
+    card.style.transform = ""; card.removeAttribute("data-local-swipe"); card.removeAttribute("data-local-arming");
+    const wrap = card.closest(".cardwrap");
+    const zone = wrap && wrap.dataset.localZone;
+    if (wrap) wrap.removeAttribute("data-local-zone");
+    flushPending();
     if (long) return;
+    /* a queued remote apply may have rebuilt the sheet — act on the live node */
+    const live = card.isConnected ? card : $('[data-key="' + card.dataset.key + '"]', sheet);
+    if (!live) return;
     if (moved) {
-      if (dx < -70) {
-        if (dx < -140) deleteCard(card); else archiveCard(card);
-      } else if (dx > 60) { toggleCart(card); }
+      suppressClick = true; setTimeout(() => (suppressClick = false), 80);
+      if (zone === "delete") deleteCard(live);
+      else if (zone === "archive") archiveCard(live);
+      else if (zone === "check") toggleCart(live);
       return;
     }
+    if (fromMore) return; /* clean tap on ⋯ → the click event opens the menu */
     if (selCards().length) {
-      card.dataset.localSel = card.dataset.localSel === "1" ? "" : "1";
-      if (card.dataset.localSel !== "1") card.removeAttribute("data-local-sel");
+      live.dataset.localSel = live.dataset.localSel === "1" ? "" : "1";
+      if (live.dataset.localSel !== "1") live.removeAttribute("data-local-sel");
       updateBulk(); return;
     }
-    toggleCart(card);
+    toggleCart(live);
   });
-  document.addEventListener("pointercancel", () => { if (pd) { clearTimeout(pd.timer); pd.card.style.transform = ""; pd = null; } });
+  document.addEventListener("pointercancel", () => {
+    if (pd) {
+      clearTimeout(pd.timer); clearTimeout(pd.armTimer);
+      pd.card.style.transform = ""; pd.card.removeAttribute("data-local-swipe"); pd.card.removeAttribute("data-local-arming");
+      const w = pd.card.closest(".cardwrap"); if (w) w.removeAttribute("data-local-zone");
+      pd = null;
+    }
+    flushPending();
+  });
 
   /* buttons via delegation */
   document.addEventListener("click", (e) => {
+    if (suppressClick) return;
     const act = e.target.closest("[data-act]");
     if (!act) return;
     const card = act.closest(".card") || (act.closest(".cardwrap") && $(".card", act.closest(".cardwrap")));
-    if (act.dataset.act === "more" && card) return openMenu(card);
-    if (act.dataset.act === "archive" && card) return archiveCard(card);
-    if (act.dataset.act === "delete" && card) return deleteCard(card);
+    if (act.dataset.act === "check" && card) return void toggleCart(card);
+    if (act.dataset.act === "more" && card) return openMenu(card, act);
+    if (act.dataset.act === "archive" && card) return void archiveCard(card);
+    if (act.dataset.act === "delete" && card) return void deleteCard(card);
     if (act.dataset.act === "bring" || act.dataset.act === "restore") {
       const row = act.closest(".tripitem");
       const title = $(".tit", row).textContent;
-      addCard(title, { cat: row.dataset.cat || guessCat(title) });
+      addCard(title, {
+        cat: row.dataset.cat || guessCat(title),
+        qty: row.dataset.qty || "", note: row.dataset.note || "",
+        by: row.dataset.by || me.id, byName: row.dataset.byname || "",
+      });
       const trip = row.closest(".trip");
-      row.remove();
-      if (trip && !$(".tripitem", trip)) trip.remove();
+      const isHistory = trip && !trip.dataset.key.startsWith("t-loose") && act.dataset.act === "bring";
+      if (!isHistory) {
+        // stashes (Saved for later, Recently deleted) hand the card back; real
+        // trip history is immutable — bring-back copies from it instead
+        row.remove();
+        if (trip && !$(".tripitem", trip)) trip.remove();
+        else if (trip && trip.dataset.key.startsWith("t-loose")) $(".tripmeta", trip).textContent = items($$(".tripitem", trip).length);
+      }
       recount(); broadcast(["trips", "trash", "sheet"]);
       snack("“" + title + "” is back on the sheet");
       return;
     }
-    if (act.classList.contains("cardref")) {
-      const target = $('[data-key="' + act.dataset.ref + '"]', sheet);
-      if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.classList.add("remote-pulse"); setTimeout(() => target.classList.remove("remote-pulse"), 1300); }
-    }
   });
   document.addEventListener("click", (e) => {
+    if (e.target.closest(".reacts span[data-r]")) {
+      const slot = e.target.closest("span[data-r]");
+      const emo = { up: "👍", q: "❓", yum: "😋" }[slot.dataset.r];
+      const m2 = slot.textContent.match(/(\d+)/);
+      slot.textContent = emo + " " + (m2 ? +m2[1] + 1 : 1);
+      broadcast(["chat"]);
+      return;
+    }
     const ref = e.target.closest(".cardref");
     if (!ref) return;
     const target = $('[data-key="' + ref.dataset.ref + '"]', sheet);
-    if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.classList.add("remote-pulse"); setTimeout(() => target.classList.remove("remote-pulse"), 1300); }
+    if (target) { target.scrollIntoView({ behavior: SMOOTH(), block: "center" }); target.classList.add("remote-pulse"); setTimeout(() => target.classList.remove("remote-pulse"), 1300); }
   });
 
-  /* chat reactions via long-press → simple dblclick/right-click + long-press */
+  /* chat reactions: tap a message (or long-press) opens the picker; existing pills tap-increment */
   let mp = null;
   document.addEventListener("pointerdown", (e) => {
     const msg = e.target.closest(".msg"); if (!msg) return;
@@ -1097,18 +1436,28 @@
   });
   document.addEventListener("pointerup", () => clearTimeout(mp));
   document.addEventListener("pointermove", () => clearTimeout(mp));
+  document.addEventListener("click", (e) => {
+    if (suppressClick || menuEl) return;
+    const msg = e.target.closest(".msg");
+    if (!msg || e.target.closest(".cardref") || e.target.closest(".reacts span[data-r]")) return;
+    reactMenu(msg);
+  });
   function reactMenu(msg) {
     closeMenu();
+    const msgKey = msg.dataset.key;
     scrimEl = document.createElement("div"); scrimEl.className = "scrim"; scrimEl.onclick = closeMenu;
-    menuEl = document.createElement("div"); menuEl.className = "sheetmenu"; menuEl.setAttribute("role", "dialog"); menuEl.setAttribute("aria-label", "React");
+    menuEl = document.createElement("div"); menuEl.className = "sheetmenu"; menuEl.setAttribute("role", "dialog"); menuEl.setAttribute("aria-modal", "true"); menuEl.setAttribute("aria-label", "React to message");
     menuEl.innerHTML = '<h2>React</h2><div class="mrow" style="flex-direction:row">' +
-      '<button class="mbtn" data-r="up" style="font-size:22px">👍</button>' +
-      '<button class="mbtn" data-r="q" style="font-size:22px">❓</button>' +
-      '<button class="mbtn" data-r="yum" style="font-size:22px">😋</button></div>';
+      '<button class="mbtn" data-r="up" style="font-size:22px" aria-label="Thumbs up">👍</button>' +
+      '<button class="mbtn" data-r="q" style="font-size:22px" aria-label="Question">❓</button>' +
+      '<button class="mbtn" data-r="yum" style="font-size:22px" aria-label="Yum">😋</button></div>';
     document.body.appendChild(scrimEl); document.body.appendChild(menuEl);
+    dialogKeys(menuEl);
+    $("[data-r]", menuEl).focus();
     menuEl.onclick = (e) => {
       const b = e.target.closest("[data-r]"); if (!b) return;
-      const slot = $('.reacts [data-r="' + b.dataset.r + '"]', msg);
+      const live = $('.msg[data-key="' + msgKey + '"]', REGIONS.chat) || msg;
+      const slot = $('.reacts [data-r="' + b.dataset.r + '"]', live);
       const emo = { up: "👍", q: "❓", yum: "😋" }[b.dataset.r];
       const m2 = slot.textContent.match(/(\d+)/);
       slot.textContent = emo + " " + (m2 ? +m2[1] + 1 : 1);
@@ -1120,9 +1469,24 @@
   function fmtTime(ts) {
     return new Date(ts).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   }
+  let pendingRef = null, pendingRefEl = null;
+  function setPendingRef(key) {
+    pendingRef = key;
+    if (pendingRefEl) pendingRefEl.remove();
+    const refCard = $('[data-key="' + key + '"]', sheet);
+    if (!refCard) { pendingRef = null; return; }
+    pendingRefEl = document.createElement("span");
+    pendingRefEl.className = "pendref";
+    pendingRefEl.innerHTML = '<span>↳ about “' + $(".t", refCard).textContent + '”</span><button aria-label="Remove reference">×</button>';
+    $("button", pendingRefEl).onclick = () => { pendingRef = null; pendingRefEl.remove(); pendingRefEl = null; };
+    $("#chatinput").closest(".chatsend").before(pendingRefEl);
+  }
   function sendChat(text, refKey) {
     text = (text || "").trim();
     if (!text) return;
+    refKey = refKey || pendingRef;
+    if (pendingRefEl) { pendingRefEl.remove(); pendingRefEl = null; }
+    pendingRef = null;
     const log = $("#chatlog");
     const d = document.createElement("div");
     d.className = "msg"; d.dataset.key = "m" + uid(); d.dataset.by = me.id; d.dataset.t = String(Date.now());
@@ -1164,14 +1528,33 @@
     if (!v) { addinput.focus(); return; }
     const c = addCard(v);
     addinput.value = "";
+    clearFilter();
     ephemeral("ghost", { text: "" });
-    if (c) c.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (c && !snackEl) {
+      const r = c.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight - 160) snack("Added to " + (CATNAME[c.dataset.cat] || "the sheet") + " ↓");
+    }
     addinput.focus();
   }
+  /* type-to-filter: the add box doubles as search (per-viewer via data-local-hidden) */
+  function applyFilter(q) {
+    q = q.trim().toLowerCase();
+    for (const c of $$(".card", sheet)) {
+      const hit = !q || $(".t", c).textContent.toLowerCase().includes(q);
+      if (hit) c.removeAttribute("data-local-hidden");
+      else c.setAttribute("data-local-hidden", "1");
+    }
+    for (const g of $$(".group", sheet)) {
+      const any = $$(".card:not([data-local-hidden])", g).length;
+      if (any) g.removeAttribute("data-local-hidden");
+      else g.setAttribute("data-local-hidden", "1");
+    }
+  }
+  function clearFilter() { applyFilter(""); }
   $("#addbtn").addEventListener("click", doAdd);
   addinput.addEventListener("keydown", (e) => { if (e.key === "Enter") doAdd(); });
-  addinput.addEventListener("input", () => ephemeral("ghost", { text: addinput.value.trim() }));
-  addinput.addEventListener("blur", () => ephemeral("ghost", { text: "" }));
+  addinput.addEventListener("input", () => { ephemeral("ghost", { text: addinput.value.trim() }); applyFilter(addinput.value); });
+  addinput.addEventListener("blur", () => { ephemeral("ghost", { text: "" }); setTimeout(clearFilter, 150); });
   (function renderSugg() {
     const host = $("#sugg"); if (!host) return;
     for (const s of SUGGESTIONS) {
@@ -1254,15 +1637,16 @@
     stroke.el.setAttribute("d", d);
     if (stroke.pts.length % 4 === 0) ephemeral("pen", { d });
   });
-  ink.addEventListener("pointerup", () => {
+  ink.addEventListener("pointerup", (e) => {
     if (!stroke) return;
     const { pts, el } = stroke; stroke = null;
     el.remove();
     ephemeral("pen", { done: true });
+    flushPending();
     const verdict = classify(pts);
     if (verdict.kind === "strike") {
-      toggleCart(verdict.card);
-      snack("✓ " + $(".t", verdict.card).textContent + " — struck off");
+      const to = toggleCart(verdict.card);
+      snack(to === "cart" ? "✓ " + $(".t", verdict.card).textContent + " — struck off" : $(".t", verdict.card).textContent + " is back on the list");
       return;
     }
     if (verdict.kind === "scribble") {
@@ -1274,14 +1658,13 @@
       s.appendChild(b);
       return;
     }
-    if (verdict.kind === "circle") {
-      const c = verdict.card;
-      if (c.dataset.flag === "nudge") c.removeAttribute("data-flag"); else c.dataset.flag = "nudge";
-      relabel(c); broadcast(["sheet"]);
-      snack("Nudged " + $(".t", c).textContent);
+    if (verdict.kind === "circle") { nudgeCard(verdict.card); return; }
+    if (verdict.kind === "dot") {
+      // a no-move tap in pen mode still acts like a tap on whatever's underneath
+      const hit = document.elementsFromPoint(e.clientX, e.clientY).find((n) => n.classList && n.classList.contains("card"));
+      if (hit) toggleCart(hit);
       return;
     }
-    if (verdict.kind === "dot") return;
     const fin = document.createElementNS("http://www.w3.org/2000/svg", "path");
     fin.setAttribute("d", pathD(pts));
     fin.setAttribute("data-by", me.id);
@@ -1290,6 +1673,9 @@
     setTimeout(() => { fin.setAttribute("data-faded", "1"); }, 2400);
     broadcast(["ink"]);
     lastStrokeEl = fin;
+    snack("Doodle kept — it fades but stays", () => {
+      if (fin.isConnected) { fin.remove(); broadcast(["ink"]); }
+    });
   });
   let lastStrokeEl = null;
   function classify(pts) {
@@ -1319,12 +1705,18 @@
 
   /* ── keyboard ──────────────────────────────────── */
   document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() === "z" && (e.metaKey || e.ctrlKey) && !e.target.matches("input,textarea")) {
+      e.preventDefault();
+      if (popUndo()) return;
+      if (lastStrokeEl && lastStrokeEl.isConnected) { lastStrokeEl.remove(); lastStrokeEl = null; broadcast(["ink"]); }
+      return;
+    }
     if (e.target.matches("input,textarea")) {
       if (e.key === "Escape") e.target.blur();
       return;
     }
     if (e.key === "/") { e.preventDefault(); addinput.focus(); return; }
-    const cards = $$(".card", sheet);
+    const cards = $$(".card:not([data-local-hidden])", sheet);
     const cur = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("card") ? document.activeElement : null;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
@@ -1337,7 +1729,12 @@
     if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleCart(cur); }
     if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); deleteCard(cur); }
     if (e.key.toLowerCase() === "e") archiveCard(cur);
-    if (e.key.toLowerCase() === "z" && (e.metaKey || e.ctrlKey) && lastStrokeEl) { lastStrokeEl.remove(); lastStrokeEl = null; broadcast(["ink"]); }
+    if (e.key.toLowerCase() === "x") {
+      cur.dataset.localSel = cur.dataset.localSel === "1" ? "" : "1";
+      if (cur.dataset.localSel !== "1") cur.removeAttribute("data-local-sel");
+      updateBulk();
+    }
+    if (e.key.toLowerCase() === "n") nudgeCard(cur);
     if (e.key === "Escape") clearSel();
   });
 
@@ -1356,6 +1753,11 @@
     if (!localStorage.getItem("sheet.seen")) { const c = $("#coach"); if (c) c.hidden = false; localStorage.setItem("sheet.seen", "1"); }
   } catch (e) {}
   for (const m of $$("#chatlog .msg")) if (m.dataset.by === me.id) m.setAttribute("data-local-mine", "1");
+  try { document.documentElement.lang = "en"; } catch (e) {}
+  const dockEl = $(".dock");
+  const setDock = () => document.documentElement.style.setProperty("--dock-h", dockEl.offsetHeight + "px");
+  try { new ResizeObserver(setDock).observe(dockEl); } catch (e) {}
+  setDock();
   recount();
   setPresence([{ name: me.name, id: me.id, live: 1 }]);
   if (TESTBED) connectTestbed();

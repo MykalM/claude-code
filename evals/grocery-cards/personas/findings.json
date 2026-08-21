@@ -222,6 +222,44 @@
       ],
       "patternsValidated": ["Optimistic local-first feel: pointerup → mutation 2.9ms, painted next frame", "Drag physics skeleton right: 1:1 tracking, 180ms decelerating snap-back, forgiving thresholds", "Ink immediate and smooth: 11.9ms avg pointer-to-frame; preview → shared stroke handoff swaps within one frame", "Ghost typing hands off to the real card within ~50ms, no double-appearance", "480ms long-press + vibrate matches platform convention", "popin is the right voice for a new card", "Reduced-motion: check state and ghost stay legible statically"],
       "wowVote": {"pick": "Strike-to-check pen gesture (needs its 300ms burn-in beat)"}
+    },
+    {
+      "persona": "Iris (UI craft)",
+      "actuallyRan": "Drove the live prototype with Playwright in isolated rooms using 2–3 simultaneous clients at 390x844 and 768x1024 in both themes, measuring every claim via getComputedStyle/getBoundingClientRect; the shipped app judged from the dossier only.",
+      "headline": "The paper language is coherent and cart-state hierarchy reads at a glance — but every floating surface was placed by magic number (drawer beheads the chip row, snack covers the bulk bar, dock occludes the last cards), ink is screen-anchored (216px wrong-card drift after three adds), four hard-coded hexes collapse in dark mode, and presence colors run out at three people.",
+      "currentApp": [
+        {"sev": "P1", "area": "spacing system", "title": "No enforced 4/8pt spacing token scale across Today-tab tiles (the signature of per-tile hand-tuned padding)", "verify": true},
+        {"sev": "P1", "area": "safe areas", "title": "Safe-area insets on the capture '+' sheet and any bottom dock/composer (classic RN miss)", "verify": true},
+        {"sev": "P1", "area": "keyboard avoidance", "title": "Grocery add input and chat composer vs the iOS keyboard — composer must ride the keyboard", "verify": true},
+        {"sev": "P1", "area": "drawing layer", "title": "Ink strokes must be anchored to content (not screen coords) and rendered at device pixel ratio", "verify": true},
+        {"sev": "P2", "area": "tile parity", "title": "Gutter, radius, and baseline parity across Today-tab tiles built in separate sessions", "verify": true},
+        {"sev": "P2", "area": "dynamic type", "title": "AX text sizes vs fixed-height tiles and budget charts (clipping, label collisions)", "verify": true},
+        {"sev": "P2", "area": "chat surface", "title": "Bubble max-width, badge overflow past 9, typing-indicator reserved height", "verify": true},
+        {"sev": "P2", "area": "receipt visuals", "title": "Receipt-reading screen parity with the July Split mock (mono tabular numerals, 44pt claim rows)", "verify": true},
+        {"sev": "P2", "area": "touch targets", "title": "44pt minimum on the 5 capture doors and all list-row controls", "verify": true},
+        {"sev": "P3", "area": "dark mode", "title": "Dark-parity sweep for hard-coded light-theme colors and vanishing shadows (add border fallbacks)", "verify": true}
+      ],
+      "prototype": [
+        {"sev": "P1", "area": "layout/overlap", "title": "Open drawer beheads the suggestion-chip row: fixed bottom:118px vs a real 154.6px dock", "screenshot": "iris-1.png"},
+        {"sev": "P1", "area": "layout/overlap", "title": "Snack and bulk bar share the same bottom slot; the snack fully covers the bulk actions", "screenshot": "iris-2.png"},
+        {"sev": "P1", "area": "layout/occlusion", "title": "Floating chrome occludes the last cards; bulk bar makes the bottom two rows unreachable", "screenshot": "iris-2.png"},
+        {"sev": "P1", "area": "ink layer", "title": "Ink is screen-anchored: 3 added cards moved content 216px, the doodle stayed and now marks the wrong card", "screenshot": "iris-3.png"},
+        {"sev": "P1", "area": "dark parity", "title": "Hard-coded accent-on-white text collapses in dark: bulkbar Delete 1.68:1, swipe labels 2.36–2.94:1, badge/send 2.79:1", "screenshot": "iris-4.png"},
+        {"sev": "P2", "area": "contrast (light)", "title": "Smallest text fails AA in light: 44%-alpha ink at 12–12.5px = 2.62–2.68:1"},
+        {"sev": "P2", "area": "type scale", "title": "16 declared font sizes with five half-pixel steps — an ad-hoc ramp, not a scale"},
+        {"sev": "P2", "area": "alignment", "title": "Left-edge drift: labels +2px off the 14px edge; chip text 27px vs input text 31.5px; tablet drawer outdents the column 14px"},
+        {"sev": "P2", "area": "realtime UI", "title": "Ghost card renders off-viewport and 179px from where the card lands"},
+        {"sev": "P2", "area": "layout/overlap", "title": "The snack drops inside the open Trips drawer, covering the trip row beneath", "screenshot": "iris-5.png"},
+        {"sev": "P2", "area": "microcopy/taxonomy", "title": "Three names for one concept: 'Archive — keep for later' lands in 'Set aside' under 'Trips'; the undated bucket sorts between dated trips", "screenshot": "iris-5.png"},
+        {"sev": "P2", "area": "touch targets", "title": "Sub-44pt band: Pen/Store 40px, panel summaries 42px, chips 33.6px"},
+        {"sev": "P2", "area": "presence", "title": "Person colors collapse at 3+ users: two people render the identical blue", "screenshot": "iris-4.png"},
+        {"sev": "P3", "area": "iOS behavior", "title": "#chatinput at 15px triggers Safari auto-zoom on focus"},
+        {"sev": "P3", "area": "store mode", "title": "aria promises 'aisle order' nothing reorders; coach still advertises the hidden pen; chips eat 46px of dock"},
+        {"sev": "P3", "area": "edit menu", "title": "607px (72% viewport) to edit one card; Save has no primary treatment"},
+        {"sev": "P3", "area": "density", "title": "5 full cards per first screen; no dense mode for 40-item sheets"}
+      ],
+      "patternsValidated": ["Cart-state hierarchy reads at a glance (tick fill + strikethrough + tint)", "4px person-colored spine + colored byline = attribution without avatars, survives dark", "The paper language is coherent, not costume (dot grid, serif display, tabular mono, perforated trips, split chips)", "Undo after every destructive act held in every test — reversibility, not confirmation dialogs", "Long content never breaks the frame; zero horizontal overflow anywhere", "'sheet is clean' microcopy lands", "Live presence theater synced across 3 clients; reduced-motion kills it for those who need that"],
+      "wowVote": {"pick": "Pen strike-through-to-check with person-colored ink — but only shipped with per-card anchoring (unanchored ink pointing at the wrong card between partners is worse than no ink)"}
     }
   ]
 }
