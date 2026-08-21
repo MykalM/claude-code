@@ -17,9 +17,9 @@
     --acc-a-soft: rgba(180,85,47,.13);
     --acc-b: #33628C;
     --acc-b-soft: rgba(51,98,140,.13);
-    --green: #4A7A57;
+    --green: #3F6A4B;
     --green-soft: rgba(74,122,87,.14);
-    --amber: #96702F;
+    --amber: #7E5E27;
     --amber-soft: rgba(150,112,47,.12);
     --danger: #9C3D2E;
     --danger-soft: rgba(156,61,46,.12);
@@ -449,7 +449,7 @@
       </button>
       <artifact-local><span class="progress" id="progress" role="status">—</span></artifact-local>
     </div>
-    <artifact-local><p class="coach" id="coach" hidden><b>Tips:</b> swipe a card left to archive or delete · tap the <b>Pen</b>, then draw a line through a card to check it off · keys: <b>/</b> add, <b>space</b> check, <b>e</b> archive, <b>⌘Z</b> undo.</p></artifact-local>
+    <artifact-local><p class="coach" id="coach" hidden><b>Tips:</b> swipe a card left to archive or delete · tap the <b>Pen</b>, then draw a line through a card to check it off · keys: <b>/</b> add · <b>space</b> check · <b>e</b> archive · <b>x</b> select · <b>n</b> nudge · <b>⌘Z</b> undo.</p></artifact-local>
   </header>
 
   <div id="stage">
@@ -762,7 +762,10 @@
     const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
     const tpl = document.createElement("div"); tpl.innerHTML = html;
     const merged = new Map($$(".msg", tpl).map((n) => [n.dataset.key, n]));
-    for (const mine2 of $$(".msg", log)) if (!merged.has(mine2.dataset.key)) merged.set(mine2.dataset.key, mine2);
+    for (const mine2 of $$(".msg", log)) {
+      const inc = merged.get(mine2.dataset.key);
+      if (!inc || mine2.isEqualNode(inc)) merged.set(mine2.dataset.key, mine2);
+    }
     const ordered = [...merged.values()].sort((a2, b2) => (+a2.dataset.t || 0) - (+b2.dataset.t || 0));
     log.replaceChildren(...ordered);
     for (const msg of $$(".msg", log)) {
@@ -881,7 +884,11 @@
     const by = $(".byline", card).textContent, st = card.dataset.state === "cart" ? "in cart. Tap to put back." : "Tap to mark in cart.";
     return [t, q, n, "added by " + by].filter(Boolean).join(", ") + (card.dataset.flag === "nudge" ? ", nudged" : "") + ". " + st;
   }
-  function relabel(card) { card.setAttribute("aria-label", cardLabel(card)); }
+  function relabel(card) {
+    card.setAttribute("aria-label", cardLabel(card));
+    const tk = $(".tick", card);
+    if (tk) tk.setAttribute("aria-label", (card.dataset.state === "cart" ? "Put back " : "Mark ") + $(".t", card).textContent + (card.dataset.state === "cart" ? "" : " in cart"));
+  }
   function groupFor(cat) {
     let g = $('.group[data-cat="' + cat + '"]', sheet);
     if (g) return $(".cards", g);
@@ -1052,6 +1059,8 @@
     trash.insertBefore(row, trash.firstChild);
     let purged = 0;
     while ($$(".tripitem", trash).length > 40) { trash.lastElementChild.remove(); purged++; }
+    card.removeAttribute("data-local-sel"); card.removeAttribute("data-local-arming");
+    wrap.removeAttribute("data-local-zone");
     const parent = wrap.parentElement, next = wrap.nextElementSibling;
     animateOut(card);
     wrap.remove(); cleanupGroups(); recount();
@@ -1078,6 +1087,8 @@
     const row = stashRow(card, "bring");
     $(".tripitems", trip).appendChild(row);
     $(".tripmeta", trip).textContent = items($$(".tripitem", trip).length);
+    card.removeAttribute("data-local-sel"); card.removeAttribute("data-local-arming");
+    wrap.removeAttribute("data-local-zone");
     const parent = wrap.parentElement, next = wrap.nextElementSibling;
     animateOut(card);
     wrap.remove(); cleanupGroups(); recount();
@@ -1158,6 +1169,7 @@
     let stag = 0;
     for (const c of carted) {
       const wrap = c.closest(".cardwrap");
+      c.removeAttribute("data-local-sel"); c.removeAttribute("data-local-arming"); wrap.removeAttribute("data-local-zone");
       undoPayload.push({ wrap, parent: wrap.parentElement, next: wrap.nextElementSibling });
       const row = stashRow(c, "bring");
       row.dataset.key = key + "-" + c.dataset.key;
@@ -1756,6 +1768,7 @@
     if (!localStorage.getItem("sheet.seen")) { const c = $("#coach"); if (c) c.hidden = false; localStorage.setItem("sheet.seen", "1"); }
   } catch (e) {}
   for (const m of $$("#chatlog .msg")) if (m.dataset.by === me.id) m.setAttribute("data-local-mine", "1");
+  for (const c of $$(".card", sheet)) relabel(c);
   try { document.documentElement.lang = "en"; } catch (e) {}
   const dockEl = $(".dock");
   const setDock = () => document.documentElement.style.setProperty("--dock-h", dockEl.offsetHeight + "px");

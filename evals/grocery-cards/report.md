@@ -138,6 +138,17 @@ reaches Trevio's plan. Three classes:
   trips-as-archive, the paper language, mono tabular money, ghost typing, and
   strike-to-check all survived adversarial use and are safe to lift into Trevio as-is.
 
+**v2 verification (three agents resumed against the fixed build).** Couple duo:
+5 fixed · 2 partial · 0 regressions — both partials are the testbed's documented
+region-LWW underlayment (the per-op-sync argument, again, with fresh evidence). Iris:
+8 fixed · 2 partial, and she caught three real regressions from a 50vw shrink-wrap on
+centered fixed chrome — fixed and re-smoked. Elena: 7 fixed · 3 partial, plus a stale
+selection resurrecting the bulk bar after bulk-delete-undo and an inverted chat-merge
+precedence that kept re-announcing the log to screen readers — both fixed and
+re-smoked, along with per-card tick button names and the last light-theme token bumps.
+Every fix round ended with the two-client smoke suite green. This loop — agents find,
+fixes land, agents re-verify — is the same loop the plan prescribes for Trevio itself.
+
 ## 4 · The plan to 7
 
 Demonstrated end-to-end in the reference implementation (**Sheet Seven** artifact /
