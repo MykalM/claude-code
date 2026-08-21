@@ -91,6 +91,38 @@ thread per list on the shared comments surface.
 the report estimated. Phase 0 is no longer a rebuild; it is a guard, an offline queue,
 and the interaction work.
 
+## Outcome — the fix is written, tested, and under review
+
+The local session applied the tombstone patch on branch `fix/grocery-card-tombstone`.
+
+**Before the patch**, run against the repo's own test fakes: cases 5, 6 and 8 fail —
+delete minted a replacement card, archive was rewritten in place, and a half-shopped
+run that was then deleted resurrected. Cases 7 and 9 already passed.
+
+**After**: all nine new tests pass, the full `src/lib/lists/` suite is green (277 tests,
+13 files, no regressions) and `tsc --noEmit` is clean on `apps/api`.
+
+Case 8 failing beforehand is what justified the one place this session pushed back on
+the local design: it proposed reusing `isResumableRun`'s `every` test, and `some` is
+correct. With `every`, the tombstone lapses the moment one picked-up row is cleared —
+so case 8 would have passed before *and* after, and the bug would have shipped behind a
+guard.
+
+Two review findings went back on the bus:
+
+1. **The engine tombstones its own cards.** The abandoned-run branch writes `deletedAt`
+   itself, and that row is indistinguishable from a user deletion while still carrying
+   the run's members in metadata. If any path restores a soft-deleted `ListItem` rather
+   than inserting a new row, that engine-authored retirement suppresses a legitimate
+   future card. Fix: clear membership as the card is retired, so the tombstone lapses.
+2. **Confirm the test fake honours `OR` / `not: null`.** The repo documents that its
+   vitest fake executes no SQL and that a raw-SQL bug once shipped green. If the fake
+   ignores unimplemented operators, the new retired-rows query could be green without
+   its filter ever being exercised.
+
+Neither blocks the approach; both are cheap. A staging smoke against real Postgres is
+still owed, since the new query has only ever run against the fake.
+
 ## Corrected next actions
 
 1. **The resurrection guard** (hours). In `runSync`'s lookup, stop ignoring
