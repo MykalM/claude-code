@@ -1,113 +1,180 @@
 # The resurrection guard — `groceryListMemory.ts`
 
-The founder's complaint was "cards can't be deleted or archived." The in-app audit
-([`../verification.md`](../verification.md)) found the capability complete at every
-layer and defeated by one lookup: `runSync` filters only `deletedAt: null` and ignores
-`archivedAt` (`apps/api/src/lib/lists/groceryListMemory.ts:279`), so the next of the
-nine list mutations that touch a list recreates a deleted card and overwrites an
-archived one.
+> **This file was rewritten after the real source arrived over the bus.** The first
+> version assumed one card per grocery item, matched by `listItemId`. That is not what
+> Trevio does, and the guard it specified would not have compiled, let alone worked.
+> What follows is written against the actual module.
 
-**Decision: (a) — a retired card is never revived by sync.** Only an explicit user
-un-archive/restore brings one back. Chosen because "it came back on its own" is the
-original complaint; a fix that can still resurrect is not a fix.
+## What the card actually is
 
-This file is written against the audit's file:line map rather than the source, which
-this session cannot read. Field names below are placeholders — map them to the real
-schema before applying. The *shape* is the deliverable; the identifiers are yours.
+**A card is a RUN, not an item.** One `MemoryItem` per shopping trip, carrying up to 40
+members in `metadata.groceryList.items`, each keyed by `ListItem` id. The module says
+its own contract twice, at `:22-25` and `:144-146`:
 
----
+> A timeline card is a nicety; the LIST is the record, and nothing here may ever fail a
+> list write.
 
-## Precondition — verify this first, it decides whether the guard is safe
+`runSync` finds the current card by pulling the 60 most recently touched grocery
+memories, filtering them by `metadata.groceryList.listId`, and taking the first `OPEN`
+one — or a just-closed one that `isResumableRun` says is still the same trip.
 
-**How does `runSync` match a list item to an existing card?**
+## The two bugs, precisely
 
-- **By list-item id (or any stable per-row key)** → the guard below is correct as
-  written. Deleting a card retires that row; re-adding "Oat milk" later creates a *new*
-  list item with a new id, so a fresh card is created and nothing is blocked.
-- **By title / normalised name** → **do not apply the guard as written.** It would make
-  a deleted title un-addable forever: delete "Oat milk", try to add "Oat milk" next
-  week, and sync silently refuses. That is worse than the bug being fixed. In that case
-  scope the retirement to the row that was retired — carry a `retiredFromListItemId`
-  (or compare `retiredAt` against the list item's `createdAt`, so only items created
-  *before* the retirement are suppressed) — and re-derive the guard from there.
+The lookup is `where: { userId, category: 'groceries', deletedAt: null }`.
 
-One grep answers it: the `where` clause at `:279`.
+1. **Delete → resurrection.** A deleted card is filtered out, so `current` is
+   `undefined`, so the code falls through to `create` and **mints a fresh card for the
+   same trip**. That is the founder's complaint, exactly.
+2. **Archive → no-op, and worse.** `archivedAt` is not in the clause at all, so an
+   archived card still matches `deletedAt: null`, is still found as `current`, and is
+   **updated on every list write** — the archive never takes. Meanwhile it occupies the
+   `current` slot, so no fresh card is minted either, and the live shopping run has no
+   visible card at all.
 
-## The change
+## The decision — (a), as a run tombstone, without propagation
 
-### 1. Let the lookup see retired cards (`:279`)
+**A retired card is a tombstone for its run.** Sync never rewrites it and never mints a
+replacement while the same trip is still under way. Only a genuinely new run — the list
+turned over — gets a new card.
 
-Today it filters them out, so a retired card is invisible and the create path at `:348`
-makes a duplicate. Widen the query and branch explicitly:
+**No propagation to the source list item.** The first spec recommended retiring the
+`ListItem` alongside the card. That was wrong, for three reasons the code makes plain:
 
-```ts
-// before — retired cards are invisible, so sync recreates them
-const existing = await tx.memoryItem.findFirst({
-  where: { listItemId: item.id, category: 'groceries', deletedAt: null },
-});
+1. **It inverts the module's contract.** The list is the record; the card is a nicety.
+   Deleting a nicety must never destroy the record.
+2. **`memory.delete` is generic** (`memory.ts:9435`) — it soft-deletes any `MemoryItem`
+   and knows nothing about groceries. Reaching into `ListItem` from there is a layering
+   violation, and `memory.userArchive` (`:9473`) has the same shape, so delete and
+   archive would silently diverge.
+3. **It is a data-loss surprise.** A swipe on a timeline card silently emptying the
+   working list at `/lists/groceries` is destructive and nobody would expect it.
 
-// after — see every card for this row, then decide
-const existing = await tx.memoryItem.findFirst({
-  where: { listItemId: item.id, category: 'groceries' },
-  // prefer a live row if one somehow exists alongside a retired one
-  orderBy: [{ deletedAt: 'asc' }, { archivedAt: 'asc' }, { createdAt: 'desc' }],
-});
+Timestamp-based revival — the (b) option — is also wrong here, and for a sharper reason
+than I first gave: a raw "was the list edited after retirement?" test cannot tell a
+genuine new trip from someone checking off an item. Run identity can.
+
+## The patch
+
+### 1 · Split the lookup: live cards, and a bounded tombstone window
+
+Removing `deletedAt: null` from the existing query would let retired rows crowd the
+60-row window and push the live open card out of view. Two queries keep the live
+semantics exactly as they are and add a small, separate tombstone read.
+
+```diff
+-    const recent = await prisma.memoryItem.findMany({
+-      where: { userId: args.userId, category: 'groceries', deletedAt: null },
+-      orderBy: { updatedAt: 'desc' },
+-      take: 60,
+-      select: { id: true, metadata: true, updatedAt: true },
+-    });
+-    const cards = recent.filter((r) => readRun(r.metadata)?.listId === args.listId);
++    const recent = await prisma.memoryItem.findMany({
++      // `archivedAt` was missing here: an archived card still matched, so it kept
++      // being found as `current` and rewritten on every list write — the archive
++      // never took, and it blocked a fresh card for the run actually under way.
++      where: { userId: args.userId, category: 'groceries', deletedAt: null, archivedAt: null },
++      orderBy: { updatedAt: 'desc' },
++      take: 60,
++      select: { id: true, metadata: true, updatedAt: true },
++    });
++    const cards = recent.filter((r) => readRun(r.metadata)?.listId === args.listId);
++
++    // Cards the user retired. Read separately and bounded, so tombstones can never
++    // crowd the live window above.
++    const retiredRows = await prisma.memoryItem.findMany({
++      where: {
++        userId: args.userId,
++        category: 'groceries',
++        OR: [{ deletedAt: { not: null } }, { archivedAt: { not: null } }],
++      },
++      orderBy: { updatedAt: 'desc' },
++      take: 20,
++      select: { id: true, metadata: true, updatedAt: true },
++    });
++    const retired = retiredRows.filter((r) => readRun(r.metadata)?.listId === args.listId);
 ```
 
-### 2. Skip retired cards instead of reviving them
+`current` needs no change: it now searches live cards only, which is what it always
+meant to do.
+
+### 2 · Do not mint a replacement for a retired run
+
+The only place a card is created is after `if (openCount === 0) return null;`. One guard
+covers it:
+
+```diff
+     if (openCount === 0) return null; // a finished run needs no new card
+ 
++    // The user retired this run's card. Do not mint a replacement while the trip it
++    // covered is still under way — a card clawing its way back on the next list write
++    // is the whole complaint. Once the list has turned over, a new trip earns a new
++    // card, and that is not the bug.
++    if (retired.some((r) => retiredRunCoversList(readRun(r.metadata), live))) return null;
++
+     const created = await prisma.memoryItem.create({
+```
+
+### 3 · The membership test, exported and pure
+
+Next to `isResumableRun`, following the module's own convention of exporting the rules
+so they are tested directly rather than inferred from a card:
 
 ```ts
-const isRetired = existing != null &&
-  (existing.deletedAt !== null || existing.archivedAt !== null);
-
-if (isRetired) {
-  // (a) deleted means deleted. Sync never un-retires a card; only an explicit
-  // user restore/un-archive clears deletedAt/archivedAt. Without this, every
-  // later write to the list resurrects what the user removed.
-  continue;   // match the surrounding loop/return shape
+/**
+ * Does a retired run still cover the trip the list is on?
+ *
+ * OVERLAP, not identity — and this is the difference from `isResumableRun`. By the
+ * time a card is retired, some of its rows may already have been picked up and
+ * cleared away. Any surviving member means this is still the trip that was retired.
+ * Once NONE of them remain, the list has turned over and a genuinely new run deserves
+ * its own card.
+ *
+ * Members with no id predate membership tracking and can prove nothing either way, so
+ * — as with `isResumableRun` — a run with nothing identifiable has no claim, and the
+ * tombstone lapses rather than silencing the card forever.
+ */
+export function retiredRunCoversList(
+  run: StoredRun | undefined,
+  live: Map<string, GroceryListRow>,
+): boolean {
+  const identified = (run?.items ?? []).filter((i) => !!i?.id);
+  if (identified.length === 0) return false;
+  return identified.some((i) => live.has(i.id!));
 }
 ```
 
-Place it immediately after the lookup, **before** the update (`:339`), create (`:348`),
-and soft-delete (`:332`) branches, so all three inherit it.
+`isResumableRun` uses `every` because resuming a finished trip means nothing was
+cleared. A tombstone uses `some` because the user may well have shopped half the list
+before removing the card. Using `every` here would let a card come back the moment one
+item was checked off and cleared — the bug, wearing a guard's uniform.
 
-### 3. Restore must be the only way back
+## Tests
 
-Wherever `memory.userArchive` (`memory.ts:9473`) is mirrored by an un-archive, and
-wherever a delete is undone, ensure the restore clears **both** `deletedAt` and
-`archivedAt` and leaves `status` consistent. After that the row is live again and
-`runSync` resumes normal update behaviour with no special casing.
+Against `retiredRunCoversList` directly:
 
-### 4. Propagate card retirement to the source list item — recommended, ship second
+1. Retired run holds `[a, b, c]`, live list holds `[b, c]` → **true** (same trip).
+2. Retired run holds `[a, b, c]`, live list holds `[x, y]` → **false** (turned over).
+3. Retired run holds `[a]`, live list empty → **false**.
+4. Retired run holds only id-less legacy members → **false** (no claim).
 
-The guard alone leaves the list and the sheet permanently disagreeing: the list still
-holds an item that no longer has a card. Retiring the source row when the card is
-retired makes the resurrection *structurally impossible* rather than merely guarded,
-and keeps the two representations honest.
+Through `syncGroceryListMemory`:
 
-Do this as a separate change after the guard is proven, because it touches list
-semantics rather than sync mechanics — and confirm the intended product behaviour
-first: deleting a grocery card almost certainly should remove the item from the list,
-but "saved for later" (archive) may well want the list item to stay.
+5. **The reported bug.** Open a run, delete its card, add an item to the list. Assert no
+   new card exists. *Fails before this change, passes after.*
+6. **Archive takes.** Archive a run's card, edit the list. Assert it stays archived, its
+   `title`/`note`/`metadata` are unchanged, and no replacement is minted.
+7. **New trip after a retired one.** Delete a card, clear every row it held, add
+   something new. Assert a fresh card **is** created — the tombstone must not be a
+   permanent gag.
+8. **Half-shopped then deleted.** Pick up two of three, clear them, delete the card, add
+   an item. Assert no new card (test 1's overlap case, end to end).
+9. **Live card wins.** With both a retired card and a live `OPEN` card for the list,
+   assert the open one is still updated normally.
 
-## Tests worth having
+## What this does not fix
 
-1. **Delete, then write the list.** Delete a card, trigger any of the nine list
-   mutations, assert the card is still gone. *This is the reported bug; it should fail
-   before the change and pass after.*
-2. **Archive, then write the list.** Archive a card, edit the list, assert it is still
-   archived and its fields were not overwritten.
-3. **Restore.** Un-archive, assert the card is live and a subsequent list edit updates
-   it normally.
-4. **Re-add after delete.** Delete "Oat milk", add "Oat milk" again as a new list item,
-   assert a card appears. *Guards the title-matching failure mode above — if this test
-   fails, the precondition was violated.*
-5. **Two devices.** Device A deletes while device B edits the same list within the
-   per-list lock window; assert the card stays deleted on both.
-
-## Why this is small
-
-No migration: `deletedAt`, `archivedAt`, and `status` are already on `MemoryItem`
-(`packages/db/prisma/schema.prisma:936`). No new mutations: `memory.delete` and
-`memory.userArchive` exist. No new UI: `SwipeableMemoryCard.tsx:87-88` already calls
-them. The entire user-visible bug is one predicate and one early return.
+An archived or deleted run leaves the list holding rows with no timeline card. That is
+now deliberate — the list is the record — but it means the sheet and the list can show
+different things, and no UI currently explains that. Worth a product decision later;
+not a sync bug.
